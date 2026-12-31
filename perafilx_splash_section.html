@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PeraFilx Splash Section</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=BBH+Bartle&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #1B1B1B;
+      --secondary: #D7263D;
+      --text-primary: #FFFFFF;
+      --text-secondary: rgba(255, 255, 255, 0.72);
+      --surface-subtle: rgba(255, 255, 255, 0.08);
+      --track-subtle: rgba(255, 255, 255, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      background: var(--primary);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .splash-shell {
+      position: relative;
+      width: 100%;
+      height: 720px;
+      background: var(--primary);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    /* Top Window Controls */
+    .splash-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 18px 24px;
+    }
+
+    .window-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .win-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .win-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+    }
+
+    .win-btn.win-close:hover {
+      background: var(--secondary);
+      color: var(--text-primary);
+    }
+
+    /* Centered Brand Lockup */
+    .splash-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .brand-mark {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: radial-gradient(circle at 55% 60%, rgba(215, 38, 61, 0.24) 0%, #1B1B1B 75%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .brand-wordmark {
+      font-family: 'BBH Bartle', 'Inter', sans-serif;
+      font-size: 40px;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      line-height: 1;
+      text-align: center;
+      color: var(--text-primary);
+    }
+
+    /* Bottom Progress Bar */
+    .splash-progress-track {
+      width: 100%;
+      height: 3px;
+      background: var(--track-subtle);
+      overflow: hidden;
+    }
+
+    .splash-progress-fill {
+      height: 100%;
+      width: 28%;
+      background: var(--secondary);
+      border-radius: 0 999px 999px 0;
+      animation: splashLoad 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes splashLoad {
+      0% {
+        width: 12%;
+        transform: translateX(0);
+      }
+      50% {
+        width: 36%;
+        transform: translateX(120%);
+      }
+      100% {
+        width: 12%;
+        transform: translateX(850%);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .splash-progress-fill {
+        animation: none;
+        width: 28%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="splash-shell">
+    <header class="splash-topbar">
+      <div class="window-controls">
+        <button class="win-btn" type="button" aria-label="Minimize">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M5 12h14" />
+          </svg>
+        </button>
+        <button class="win-btn" type="button" aria-label="Maximize">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2" />
+          </svg>
+        </button>
+        <button class="win-btn win-close" type="button" aria-label="Close">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18" />
+            <path d="M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="splash-center" aria-label="PeraFilx">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="64" height="64" viewBox="0 0 100 100" fill="none">
+          <defs>
+            <radialGradient id="orbGrad" cx="62%" cy="68%" r="65%" fx="65%" fy="72%">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34" />
+              <stop offset="38%" stop-color="#D7263D" stop-opacity="0.96" />
+              <stop offset="85%" stop-color="#D7263D" stop-opacity="1" />
+              <stop offset="100%" stop-color="#1B1B1B" stop-opacity="0.65" />
+            </radialGradient>
+            <linearGradient id="rimGrad" x1="15%" y1="15%" x2="85%" y2="85%">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.45" />
+              <stop offset="50%" stop-color="#D7263D" stop-opacity="0.2" />
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.55" />
+            </linearGradient>
+          </defs>
+          <circle cx="50" cy="50" r="39" fill="#D7263D" />
+          <circle cx="50" cy="50" r="39" fill="url(#orbGrad)" />
+          <circle cx="50" cy="50" r="38.2" stroke="url(#rimGrad)" stroke-width="1.6" />
+          <!-- Left pill eye -->
+          <rect x="24" y="34" width="8.5" height="17" rx="4.25" transform="rotate(-3 28.25 42.5)" fill="#FFFFFF" />
+          <!-- Right pill eye -->
+          <rect x="42" y="34" width="9" height="18" rx="4.5" transform="rotate(-2 46.5 43)" fill="#FFFFFF" />
+        </svg>
+      </span>
+      <h1 class="brand-wordmark">PeraFlix</h1>
+    </section>
+
+    <div class="splash-progress-track" role="progressbar" aria-label="Loading PeraFlix">
+      <div class="splash-progress-fill"></div>
+    </div>
+  </main>
+</body>
+</html>

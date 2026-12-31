@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PeraFlix App Update Section</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Boldonse&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #1B1B1B;
+      --secondary: #D7263D;
+      --secondary-hover: rgba(215, 38, 61, 0.88);
+      --secondary-soft: rgba(215, 38, 61, 0.14);
+      --text-primary: #FFFFFF;
+      --text-secondary: rgba(255, 255, 255, 0.68);
+      --text-muted: rgba(255, 255, 255, 0.44);
+      --surface-elevated: rgba(255, 255, 255, 0.04);
+      --surface-hover: rgba(255, 255, 255, 0.08);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 1280px;
+      background-color: var(--primary);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .layout-shell {
+      width: 100%;
+      padding: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      background-color: var(--primary);
+    }
+
+    /* Side Floating Navigation Bar */
+    .floating-nav {
+      width: 244px;
+      flex-shrink: 0;
+      background-color: var(--primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 18px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow:
+        0 20px 44px rgba(0, 0, 0, 0.48),
+        0 2px 8px rgba(0, 0, 0, 0.32);
+      transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), padding 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    .floating-nav.is-collapsed {
+      width: 72px;
+      padding: 18px 10px 14px;
+    }
+
+    .nav-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 2px 8px 8px;
+    }
+
+    .floating-nav.is-collapsed .nav-header {
+      justify-content: center;
+      padding: 2px 0 8px;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: radial-gradient(circle at 55% 60%, rgba(215, 38, 61, 0.24) 0%, #1B1B1B 75%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .brand-name {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .floating-nav.is-collapsed .brand-name {
+      display: none;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      list-style: none;
+    }
+
+    .nav-divider {
+      height: 1px;
+      background-color: var(--border-subtle);
+      margin: 2px 8px;
+    }
+
+    .floating-nav.is-collapsed .nav-divider {
+      margin: 2px 4px;
+    }
+
+    .nav-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 8.5px 12px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 140ms ease;
+    }
+
+    .floating-nav.is-collapsed .nav-item {
+      justify-content: center;
+      padding: 10px 0;
+    }
+
+    .nav-item:hover {
+      color: var(--text-primary);
+      background-color: var(--surface-hover);
+    }
+
+    .nav-item:active {
+      transform: scale(0.985);
+    }
+
+    .nav-item.is-active {
+      background-color: var(--secondary-soft);
+      border-color: rgba(215, 38, 61, 0.42);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .nav-item.is-active::before {
+      content: "";
+      position: absolute;
+      left: -12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 18px;
+      border-radius: 0 3px 3px 0;
+      background-color: var(--secondary);
+    }
+
+    .floating-nav.is-collapsed .nav-item.is-active::before {
+      left: -10px;
+    }
+
+    .nav-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      color: currentColor;
+      transition: color 160ms ease;
+    }
+
+    .nav-item.is-active .nav-icon {
+      color: var(--secondary);
+    }
+
+    .nav-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .floating-nav.is-collapsed .nav-label {
+      display: none;
+    }
+
+    .nav-footer {
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .collapse-icon {
+      transition: transform 200ms ease;
+    }
+
+    .floating-nav.is-collapsed .collapse-icon {
+      transform: rotate(180deg);
+    }
+
+    /* App Update Workspace */
+    .update-workspace {
+      flex: 1;
+      min-width: 0;
+      padding: 16px 28px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      max-width: 880px;
+    }
+
+    .update-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .page-title {
+      font-family: 'Boldonse', 'Inter', sans-serif;
+      font-size: 28px;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      line-height: 1.18;
+      color: var(--text-primary);
+    }
+
+    .version-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background-color: var(--secondary-soft);
+      border: 1px solid rgba(215, 38, 61, 0.42);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .version-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--secondary);
+    }
+
+    .check-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-elevated);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+    }
+
+    .check-btn:hover {
+      background-color: var(--surface-hover);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    /* Hero Update Card */
+    .update-hero-card {
+      padding: 24px;
+      border-radius: 20px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-elevated);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .hero-identity {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .hero-mark {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: radial-gradient(circle at 55% 60%, rgba(215, 38, 61, 0.24) 0%, #1B1B1B 75%);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hero-name {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .hero-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: none;
+      background-color: var(--secondary);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 160ms ease, transform 140ms ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--secondary-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-ghost {
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 160ms ease, color 160ms ease;
+    }
+
+    .btn-ghost:hover {
+      background-color: var(--surface-hover);
+      color: var(--text-primary);
+    }
+
+    /* Progress Bar */
+    .progress-block {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .progress-block.is-visible {
+      display: flex;
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background-color: var(--secondary);
+      transition: width 240ms ease;
+    }
+
+    /* Section Block */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* Release Notes */
+    .notes-card {
+      padding: 8px 20px;
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-elevated);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .note-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .note-row:last-child {
+      border-bottom: none;
+    }
+
+    .note-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background-color: var(--secondary-soft);
+      color: var(--secondary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .note-content {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .note-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .note-desc {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    /* Preferences */
+    .prefs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .pref-card {
+      padding: 16px 18px;
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .pref-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .pref-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .pref-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .switch-btn {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background-color: rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background-color: var(--text-secondary);
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+    }
+
+    .switch-btn.is-on {
+      background-color: var(--secondary);
+      border-color: var(--secondary);
+    }
+
+    .switch-btn.is-on .switch-thumb {
+      transform: translateX(20px);
+      background-color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="layout-shell">
+    <!-- Side Floating Navigation Bar -->
+    <nav class="floating-nav" id="floatingNav" aria-label="PeraFlix Navigation">
+      <div class="nav-header">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 100 100" fill="none">
+            <defs>
+              <radialGradient id="navOrbGrad" cx="62%" cy="68%" r="65%" fx="65%" fy="72%">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34" />
+                <stop offset="38%" stop-color="#D7263D" stop-opacity="0.96" />
+                <stop offset="85%" stop-color="#D7263D" stop-opacity="1" />
+                <stop offset="100%" stop-color="#1B1B1B" stop-opacity="0.65" />
+              </radialGradient>
+            </defs>
+            <circle cx="50" cy="50" r="39" fill="#D7263D" />
+            <circle cx="50" cy="50" r="39" fill="url(#navOrbGrad)" />
+            <rect x="24" y="34" width="9" height="17" rx="4.5" transform="rotate(-3 28.5 42.5)" fill="#FFFFFF" />
+            <rect x="42" y="34" width="9.5" height="18" rx="4.75" transform="rotate(-2 46.75 43)" fill="#FFFFFF" />
+          </svg>
+        </span>
+        <span class="brand-name">PeraFlix</span>
+      </div>
+
+      <ul class="nav-group">
+        <li>
+          <button class="nav-item" type="button" data-nav="home" title="Home">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+              </svg>
+            </span>
+            <span class="nav-label">Home</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item" type="button" data-nav="discover" title="Discover">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"/>
+              </svg>
+            </span>
+            <span class="nav-label">Discover</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item" type="button" data-nav="downloads" title="Downloads">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 8v8"/>
+                <path d="m8.5 12.5 3.5 3.5 3.5-3.5"/>
+              </svg>
+            </span>
+            <span class="nav-label">Downloads</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item" type="button" data-nav="my-list" title="My List">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+              </svg>
+            </span>
+            <span class="nav-label">My List</span>
+          </button>
+        </li>
+      </ul>
+
+      <div class="nav-divider" role="separator"></div>
+
+      <ul class="nav-group">
+        <li>
+          <button class="nav-item" type="button" data-nav="search" title="Search">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"/>
+                <path d="m20 20-3.5-3.5"/>
+              </svg>
+            </span>
+            <span class="nav-label">Search</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item" type="button" data-nav="calendar" title="Calendar">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2"/>
+                <path d="M16 2v4"/>
+                <path d="M8 2v4"/>
+                <path d="M3 10h18"/>
+              </svg>
+            </span>
+            <span class="nav-label">Calendar</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item" type="button" data-nav="notifications" title="Notifications">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+            </span>
+            <span class="nav-label">Notifications</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item" type="button" data-nav="history" title="History">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+                <path d="M12 7v5l3 2"/>
+              </svg>
+            </span>
+            <span class="nav-label">History</span>
+          </button>
+        </li>
+      </ul>
+
+      <div class="nav-footer">
+        <button class="nav-item is-active" type="button" data-nav="settings" title="Settings">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </span>
+          <span class="nav-label">Settings</span>
+        </button>
+
+        <button class="nav-item" type="button" id="collapseBtn" aria-expanded="true" title="Collapse">
+          <span class="nav-icon" aria-hidden="true">
+            <svg class="collapse-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3"/>
+              <path d="M9 3v18"/>
+              <path d="m15 9-3 3 3 3"/>
+            </svg>
+          </span>
+          <span class="nav-label">Collapse</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- App Update Main Workspace -->
+    <main class="update-workspace">
+      <header class="update-header">
+        <div class="header-left">
+          <h1 class="page-title">App Update</h1>
+          <span class="version-pill">
+            <span class="version-dot" aria-hidden="true"></span>
+            v2.4.0 → v2.5.0
+          </span>
+        </div>
+
+        <button class="check-btn" id="checkBtn" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+            <path d="M21 3v5h-5"/>
+          </svg>
+          <span id="checkBtnText">Check for updates</span>
+        </button>
+      </header>
+
+      <!-- Update Hero Card -->
+      <section class="update-hero-card" aria-label="Available Update">
+        <div class="hero-top">
+          <div class="hero-identity">
+            <span class="hero-mark" aria-hidden="true">
+              <svg width="40" height="40" viewBox="0 0 100 100" fill="none">
+                <defs>
+                  <radialGradient id="heroOrbGrad" cx="62%" cy="68%" r="65%" fx="65%" fy="72%">
+                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34" />
+                    <stop offset="38%" stop-color="#D7263D" stop-opacity="0.96" />
+                    <stop offset="85%" stop-color="#D7263D" stop-opacity="1" />
+                    <stop offset="100%" stop-color="#1B1B1B" stop-opacity="0.65" />
+                  </radialGradient>
+                </defs>
+                <circle cx="50" cy="50" r="39" fill="#D7263D" />
+                <circle cx="50" cy="50" r="39" fill="url(#heroOrbGrad)" />
+                <rect x="24" y="34" width="9" height="17" rx="4.5" transform="rotate(-3 28.5 42.5)" fill="#FFFFFF" />
+                <rect x="42" y="34" width="9.5" height="18" rx="4.75" transform="rotate(-2 46.75 43)" fill="#FFFFFF" />
+              </svg>
+            </span>
+            <div class="hero-meta">
+              <h2 class="hero-name">PeraFlix Desktop 2.5.0</h2>
+              <p class="hero-sub" id="heroSub">Released Dec 31, 2026 · 64.2 MB · Ready to install</p>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <button class="btn-ghost" id="skipBtn" type="button">Skip version</button>
+            <button class="btn-primary" id="updateBtn" type="button">Update Now</button>
+          </div>
+        </div>
+
+        <div class="progress-block" id="progressBlock">
+          <div class="progress-meta">
+            <span id="progressStatus">Downloading PeraFlix 2.5.0...</span>
+            <span id="progressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- What's New -->
+      <section class="section-block" aria-label="Release Notes">
+        <span class="section-label">What’s New in 2.5.0</span>
+        <div class="notes-card">
+          <div class="note-row">
+            <span class="note-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              </svg>
+            </span>
+            <div class="note-content">
+              <h3 class="note-title">Faster stream buffering</h3>
+              <p class="note-desc">Reduced cold-start playback latency by 40% across 1080p and 720p direct sources.</p>
+            </div>
+          </div>
+
+          <div class="note-row">
+            <span class="note-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="3"/>
+                <path d="M9 3v18"/>
+              </svg>
+            </span>
+            <div class="note-content">
+              <h3 class="note-title">Refined floating sidebar</h3>
+              <p class="note-desc">Smoother collapse transitions and updated keyboard navigation across all PeraFlix sections.</p>
+            </div>
+          </div>
+
+          <div class="note-row">
+            <span class="note-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="14" rx="2"/>
+                <line x1="7" y1="15" x2="11" y2="15"/>
+                <line x1="13" y1="15" x2="17" y2="15"/>
+                <line x1="7" y1="11" x2="17" y2="11"/>
+              </svg>
+            </span>
+            <div class="note-content">
+              <h3 class="note-title">Subtitle sync precision</h3>
+              <p class="note-desc">Fine-grained 50ms timing offset controls with improved ASS and SRT rendering.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Auto-Update Preferences -->
+      <section class="section-block" aria-label="Update Preferences">
+        <span class="section-label">Preferences</span>
+        <div class="prefs-grid">
+          <div class="pref-card">
+            <div class="pref-text">
+              <span class="pref-title">Automatic updates</span>
+              <span class="pref-desc">Download new PeraFlix releases in the background</span>
+            </div>
+            <button class="switch-btn is-on" type="button" role="switch" aria-checked="true" aria-label="Automatic updates">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+
+          <div class="pref-card">
+            <div class="pref-text">
+              <span class="pref-title">Early access channel</span>
+              <span class="pref-desc">Receive preview builds before public release</span>
+            </div>
+            <button class="switch-btn" type="button" role="switch" aria-checked="false" aria-label="Early access channel">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const floatingNav = document.getElementById('floatingNav');
+      const collapseBtn = document.getElementById('collapseBtn');
+
+      collapseBtn.addEventListener('click', function () {
+        const collapsed = floatingNav.classList.toggle('is-collapsed');
+        collapseBtn.setAttribute('aria-expanded', String(!collapsed));
+      });
+
+      document.querySelectorAll('.nav-item[data-nav]').forEach(function (item) {
+        item.addEventListener('click', function () {
+          document.querySelectorAll('.nav-item[data-nav]').forEach(function (el) {
+            el.classList.remove('is-active');
+          });
+          item.classList.add('is-active');
+        });
+      });
+
+      document.querySelectorAll('.switch-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const isOn = btn.classList.toggle('is-on');
+          btn.setAttribute('aria-checked', String(isOn));
+        });
+      });
+
+      const updateBtn = document.getElementById('updateBtn');
+      const skipBtn = document.getElementById('skipBtn');
+      const progressBlock = document.getElementById('progressBlock');
+      const progressFill = document.getElementById('progressFill');
+      const progressPct = document.getElementById('progressPct');
+      const progressStatus = document.getElementById('progressStatus');
+      const heroSub = document.getElementById('heroSub');
+      const checkBtn = document.getElementById('checkBtn');
+      const checkBtnText = document.getElementById('checkBtnText');
+
+      let updating = false;
+      updateBtn.addEventListener('click', function () {
+        if (updating) return;
+        updating = true;
+        progressBlock.classList.add('is-visible');
+        updateBtn.textContent = 'Downloading...';
+        skipBtn.style.display = 'none';
+
+        let pct = 0;
+        const timer = setInterval(function () {
+          pct = Math.min(100, pct + 16);
+          progressFill.style.width = pct + '%';
+          progressPct.textContent = pct + '%';
+          if (pct >= 100) {
+            clearInterval(timer);
+            progressStatus.textContent = 'Update ready · Restart PeraFlix to finish';
+            updateBtn.textContent = 'Restart PeraFlix';
+            heroSub.textContent = 'Downloaded 64.2 MB · Ready to restart';
+          }
+        }, 180);
+      });
+
+      checkBtn.addEventListener('click', function () {
+        checkBtnText.textContent = 'Up to date (v2.5.0 available)';
+        setTimeout(function () {
+          checkBtnText.textContent = 'Check for updates';
+        }, 2000);
+      });
+    })();
+  </script>
+</body>
+</html>

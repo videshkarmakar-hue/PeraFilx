@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PeraFlix Watch &amp; Community Section</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #1B1B1B;
+      --secondary: #D7263D;
+      --secondary-hover: rgba(215, 38, 61, 0.88);
+      --secondary-soft: rgba(215, 38, 61, 0.14);
+      --secondary-mid: rgba(215, 38, 61, 0.36);
+      --text-primary: #FFFFFF;
+      --text-secondary: rgba(255, 255, 255, 0.68);
+      --text-muted: rgba(255, 255, 255, 0.44);
+      --surface-elevated: rgba(255, 255, 255, 0.04);
+      --surface-hover: rgba(255, 255, 255, 0.08);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 1280px;
+      background-color: var(--primary);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .layout-shell {
+      width: 100%;
+      padding: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      background-color: var(--primary);
+    }
+
+    /* Side Floating Navigation Bar */
+    .floating-nav {
+      width: 244px;
+      flex-shrink: 0;
+      background-color: var(--primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 18px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow:
+        0 20px 44px rgba(0, 0, 0, 0.48),
+        0 2px 8px rgba(0, 0, 0, 0.32);
+      transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), padding 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    .floating-nav.is-collapsed {
+      width: 72px;
+      padding: 18px 10px 14px;
+    }
+
+    .nav-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 2px 8px 8px;
+    }
+
+    .floating-nav.is-collapsed .nav-header {
+      justify-content: center;
+      padding: 2px 0 8px;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: radial-gradient(circle at 55% 60%, rgba(215, 38, 61, 0.24) 0%, #1B1B1B 75%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .brand-name {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .floating-nav.is-collapsed .brand-name {
+      display: none;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      list-style: none;
+    }
+
+    .nav-divider {
+      height: 1px;
+      background-color: var(--border-subtle);
+      margin: 2px 8px;
+    }
+
+    .floating-nav.is-collapsed .nav-divider {
+      margin: 2px 4px;
+    }
+
+    .nav-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 8.5px 12px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 140ms ease;
+    }
+
+    .floating-nav.is-collapsed .nav-item {
+      justify-content: center;
+      padding: 10px 0;
+    }
+
+    .nav-item:hover {
+      color: var(--text-primary);
+      background-color: var(--surface-hover);
+    }
+
+    .nav-item:active {
+      transform: scale(0.985);
+    }
+
+    .nav-item.is-active {
+      background-color: var(--secondary-soft);
+      border-color: rgba(215, 38, 61, 0.42);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .nav-item.is-active::before {
+      content: "";
+      position: absolute;
+      left: -12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 18px;
+      border-radius: 0 3px 3px 0;
+      background-color: var(--secondary);
+    }
+
+    .floating-nav.is-collapsed .nav-item.is-active::before {
+      left: -10px;
+    }
+
+    .nav-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      color: currentColor;
+      transition: color 160ms ease;
+    }
+
+    .nav-item.is-active .nav-icon {
+      color: var(--secondary);
+    }
+
+    .nav-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .floating-nav.is-collapsed .nav-label {
+      display: none;
+    }
+
+    .nav-footer {
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .collapse-icon {
+      transition: transform 200ms ease;
+    }
+
+    .floating-nav.is-collapsed .collapse-icon {
+      transform: rotate(180deg);
+    }
+
+    /* Watch & Community Main Section */
+    .watch-section {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* Segmented Tabs */
+    .detail-tabs {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background-color: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .tab-btn {
+      padding: 8px 18px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 160ms ease, color 160ms ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn.is-active {
+      background-color: var(--secondary);
+      color: var(--text-primary);
+    }
+
+    /* Sources Block */
+    .sources-block {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .source-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .eyebrow-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .source-pill {
+      padding: 5px 14px;
+      border-radius: 999px;
+      background-color: var(--secondary);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .stream-status-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .status-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--secondary);
+      flex-shrink: 0;
+    }
+
+    /* Quality Accordions */
+    .quality-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quality-item {
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-elevated);
+      overflow: hidden;
+      transition: border-color 160ms ease, background-color 160ms ease;
+    }
+
+    .quality-item:hover {
+      border-color: var(--border-strong);
+    }
+
+    .quality-trigger {
+      width: 100%;
+      padding: 15px 18px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .quality-left {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .quality-res {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .quality-count {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quality-chevron {
+      color: var(--text-muted);
+      transition: transform 200ms ease, color 160ms ease;
+    }
+
+    .quality-item.is-open .quality-chevron {
+      transform: rotate(180deg);
+      color: var(--secondary);
+    }
+
+    .quality-panel {
+      display: none;
+      padding: 0 18px 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .quality-item.is-open .quality-panel {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 12px;
+    }
+
+    .mirror-chip {
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--primary);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 150ms ease, color 150ms ease;
+    }
+
+    .mirror-chip:hover {
+      border-color: var(--secondary);
+      color: var(--text-primary);
+    }
+
+    /* Community Card */
+    .community-card {
+      padding: 24px;
+      border-radius: 18px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-elevated);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .community-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .rating-overview {
+      display: flex;
+      align-items: flex-end;
+      gap: 28px;
+    }
+
+    .score-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 84px;
+    }
+
+    .score-value {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score-max {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-left: 2px;
+    }
+
+    .score-count {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Histogram */
+    .histogram {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 54px;
+    }
+
+    .hist-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hist-bar {
+      width: 24px;
+      border-radius: 4px 4px 2px 2px;
+      background-color: var(--secondary-mid);
+      transition: background-color 160ms ease;
+    }
+
+    .hist-bar.is-peak {
+      background-color: var(--secondary);
+    }
+
+    .hist-label {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Your Rating Selector */
+    .your-rating-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sub-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .rating-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .rate-btn {
+      width: 34px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-elevated);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+
+    .rate-btn:hover {
+      background-color: var(--surface-hover);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .rate-btn.is-selected {
+      background-color: var(--secondary);
+      border-color: var(--secondary);
+      color: var(--text-primary);
+    }
+
+    /* Community Actions */
+    .community-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-ghost {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-elevated);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 160ms ease, border-color 160ms ease;
+    }
+
+    .btn-ghost:hover {
+      background-color: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 999px;
+      background-color: var(--secondary);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: background-color 160ms ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--secondary-hover);
+    }
+
+    /* Reviews Empty State */
+    .reviews-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .reviews-empty {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="layout-shell">
+    <!-- Side Floating Navigation Bar -->
+    <nav class="floating-nav" id="floatingNav" aria-label="PeraFlix Navigation">
+      <div class="nav-header">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 100 100" fill="none">
+            <defs>
+              <radialGradient id="navOrbGrad" cx="62%" cy="68%" r="65%" fx="65%" fy="72%">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34" />
+                <stop offset="38%" stop-color="#D7263D" stop-opacity="0.96" />
+                <stop offset="85%" stop-color="#D7263D" stop-opacity="1" />
+                <stop offset="100%" stop-color="#1B1B1B" stop-opacity="0.65" />
+              </radialGradient>
+            </defs>
+            <circle cx="50" cy="50" r="39" fill="#D7263D" />
+            <circle cx="50" cy="50" r="39" fill="url(#navOrbGrad)" />
+            <rect x="24" y="34" width="9" height="17" rx="4.5" transform="rotate(-3 28.5 42.5)" fill="#FFFFFF" />
+            <rect x="42" y="34" width="9.5" height="18" rx="4.75" transform="rotate(-2 46.75 43)" fill="#FFFFFF" />
+          </svg>
+        </span>
+        <span class="brand-name">PeraFlix</span>
+      </div>
+
+      <ul class="nav-group">
+        <li>
+          <button class="nav-item is-active" type="button" data-nav="home" title="Home">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+              </svg>
+            </span>
+            <span class="nav-label">Home</span>
+          </button>
+        </li>
+
+        <li>
+          <button class="nav-item" type="button" data-nav="discover" title="Discover">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"/>
+              </svg>
+            </span>
+            <span class="nav-label">Discover</span>
+          </button>
+        </li>
+
+        <li>
+          <button class="nav-item" type="button" data-nav="downloads" title="Downloads">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 8v8"/>
+                <path d="m8.5 12.5 3.5 3.5 3.5-3.5"/>
+              </svg>
+            </span>
+            <span class="nav-label">Downloads</span>
+          </button>
+        </li>
+
+        <li>
+          <button class="nav-item" type="button" data-nav="my-list" title="My List">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+              </svg>
+            </span>
+            <span class="nav-label">My List</span>
+          </button>
+        </li>
+      </ul>
+
+      <div class="nav-divider" role="separator"></div>
+
+      <ul class="nav-group">
+        <li>
+          <button class="nav-item" type="button" data-nav="search" title="Search">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"/>
+                <path d="m21 21-4.3-4.3"/>
+              </svg>
+            </span>
+            <span class="nav-label">Search</span>
+          </button>
+        </li>
+
+        <li>
+          <button class="nav-item" type="button" data-nav="calendar" title="Calendar">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2"/>
+                <path d="M16 2v4M8 2v4M3 10h18"/>
+              </svg>
+            </span>
+            <span class="nav-label">Calendar</span>
+          </button>
+        </li>
+
+        <li>
+          <button class="nav-item" type="button" data-nav="notifications" title="Notifications">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+              </svg>
+            </span>
+            <span class="nav-label">Notifications</span>
+          </button>
+        </li>
+
+        <li>
+          <button class="nav-item" type="button" data-nav="history" title="History">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+                <path d="M12 7v5l3 2"/>
+              </svg>
+            </span>
+            <span class="nav-label">History</span>
+          </button>
+        </li>
+      </ul>
+
+      <div class="nav-footer">
+        <button class="nav-item" type="button" data-nav="settings" title="Settings">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.86 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+            </svg>
+          </span>
+          <span class="nav-label">Settings</span>
+        </button>
+
+        <button class="nav-item" id="collapseBtn" type="button" title="Collapse">
+          <span class="nav-icon collapse-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+              <path d="M9 4v16"/>
+              <path d="m15 9-3 3 3 3"/>
+            </svg>
+          </span>
+          <span class="nav-label" id="collapseLabel">Collapse</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Watch & Community Section -->
+    <main class="watch-section">
+      <!-- Segmented Tabs -->
+      <div class="detail-tabs" role="tablist" aria-label="Details sections">
+        <button class="tab-btn is-active" type="button" role="tab" aria-selected="true">Watch</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false">Cast &amp; crew</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false">More like this</button>
+      </div>
+
+      <!-- Sources & Stream Quality -->
+      <section class="sources-block" aria-label="Stream sources">
+        <div class="source-row">
+          <span class="eyebrow-label">Source</span>
+          <span class="source-pill">Direct</span>
+        </div>
+
+        <div class="stream-status-group">
+          <span class="eyebrow-label">HDHub Streams</span>
+          <span class="status-line">
+            <span class="status-dot" aria-hidden="true"></span>
+            20 online · 29 unreachable
+          </span>
+        </div>
+
+        <div class="quality-list">
+          <div class="quality-item">
+            <button class="quality-trigger" type="button" aria-expanded="false">
+              <span class="quality-left">
+                <span class="quality-res">1080p</span>
+                <span class="quality-count">12/31 online</span>
+              </span>
+              <svg class="quality-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </button>
+            <div class="quality-panel">
+              <button class="mirror-chip" type="button">Mirror 01 · Fast CDN</button>
+              <button class="mirror-chip" type="button">Mirror 02 · Direct MKV</button>
+              <button class="mirror-chip" type="button">Mirror 03 · HLS Stream</button>
+            </div>
+          </div>
+
+          <div class="quality-item">
+            <button class="quality-trigger" type="button" aria-expanded="false">
+              <span class="quality-left">
+                <span class="quality-res">720p</span>
+                <span class="quality-count">8/18 online</span>
+              </span>
+              <svg class="quality-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </button>
+            <div class="quality-panel">
+              <button class="mirror-chip" type="button">Mirror 01 · Direct MP4</button>
+              <button class="mirror-chip" type="button">Mirror 02 · Edge Stream</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Community Rating Card -->
+      <section class="community-card" aria-label="Community ratings and discussion">
+        <h2 class="community-title">Community</h2>
+
+        <div class="rating-overview">
+          <div class="score-block">
+            <div>
+              <span class="score-value">7.8</span><span class="score-max">/10</span>
+            </div>
+            <span class="score-count">11 ratings</span>
+          </div>
+
+          <div class="histogram" aria-label="Rating distribution">
+            <div class="hist-col">
+              <div class="hist-bar" style="height: 10px;"></div>
+              <span class="hist-label">1</span>
+            </div>
+            <div class="hist-col">
+              <div class="hist-bar" style="height: 10px;"></div>
+              <span class="hist-label">2</span>
+            </div>
+            <div class="hist-col">
+              <div class="hist-bar" style="height: 4px;"></div>
+              <span class="hist-label">3</span>
+            </div>
+            <div class="hist-col">
+              <div class="hist-bar" style="height: 4px;"></div>
+              <span class="hist-label">4</span>
+            </div>
+            <div class="hist-col">
+              <div class="hist-bar" style="height: 4px;"></div>
+              <span class="hist-label">5</span>
+            </div>
+            <div class="hist-col">
+              <div class="hist-bar" style="height: 4px;"></div>
+              <span class="hist-label">6</span>
+            </div>
+            <div class="hist-col">
+              <div class="hist-bar" style="height: 4px;"></div>
+              <span class="hist-label">7</span>
+            </div>
+            <div class="hist-col">
+              <div class="hist-bar is-peak" style="height: 18px;"></div>
+              <span class="hist-label">8</span>
+            </div>
+            <div class="hist-col">
+              <div class="hist-bar is-peak" style="height: 26px;"></div>
+              <span class="hist-label">9</span>
+            </div>
+            <div class="hist-col">
+              <div class="hist-bar is-peak" style="height: 36px;"></div>
+              <span class="hist-label">10</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="your-rating-block">
+          <span class="sub-label">Your rating</span>
+          <div class="rating-pills" role="group" aria-label="Select your rating from 1 to 10">
+            <button class="rate-btn" type="button">1</button>
+            <button class="rate-btn" type="button">2</button>
+            <button class="rate-btn" type="button">3</button>
+            <button class="rate-btn" type="button">4</button>
+            <button class="rate-btn" type="button">5</button>
+            <button class="rate-btn" type="button">6</button>
+            <button class="rate-btn" type="button">7</button>
+            <button class="rate-btn" type="button">8</button>
+            <button class="rate-btn" type="button">9</button>
+            <button class="rate-btn" type="button">10</button>
+          </div>
+        </div>
+
+        <div class="community-actions">
+          <button class="btn-ghost" type="button">Write a review</button>
+          <button class="btn-primary" type="button">Discussion · 6</button>
+        </div>
+
+        <div class="reviews-block">
+          <span class="eyebrow-label">Reviews</span>
+          <p class="reviews-empty">No reviews yet.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const floatingNav = document.getElementById('floatingNav');
+    const collapseBtn = document.getElementById('collapseBtn');
+    const collapseLabel = document.getElementById('collapseLabel');
+    const navItems = document.querySelectorAll('.nav-item[data-nav]');
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const qualityTriggers = document.querySelectorAll('.quality-trigger');
+    const rateBtns = document.querySelectorAll('.rate-btn');
+
+    navItems.forEach((item) => {
+      item.addEventListener('click', () => {
+        navItems.forEach((btn) => btn.classList.remove('is-active'));
+        item.classList.add('is-active');
+      });
+    });
+
+    collapseBtn.addEventListener('click', () => {
+      const collapsed = floatingNav.classList.toggle('is-collapsed');
+      collapseBtn.title = collapsed ? 'Expand' : 'Collapse';
+      collapseLabel.textContent = collapsed ? 'Expand' : 'Collapse';
+    });
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach((b) => {
+          b.classList.remove('is-active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        btn.classList.add('is-active');
+        btn.setAttribute('aria-selected', 'true');
+      });
+    });
+
+    qualityTriggers.forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const item = trigger.closest('.quality-item');
+        const isOpen = item.classList.toggle('is-open');
+        trigger.setAttribute('aria-expanded', String(isOpen));
+      });
+    });
+
+    rateBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        rateBtns.forEach((b) => b.classList.remove('is-selected'));
+        btn.classList.add('is-selected');
+      });
+    });
+  </script>
+</body>
+</html>

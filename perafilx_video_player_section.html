@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PeraFlix Video Player Section</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1B1B1B;
+      --secondary: #D7263D;
+      --secondary-soft: rgba(215, 38, 61, 0.16);
+      --secondary-border: rgba(215, 38, 61, 0.45);
+      --text-primary: #FFFFFF;
+      --text-secondary: rgba(255, 255, 255, 0.72);
+      --text-muted: rgba(255, 255, 255, 0.46);
+      --surface-subtle: rgba(255, 255, 255, 0.08);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      background: var(--primary);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .player-shell {
+      position: relative;
+      width: 100%;
+      height: 720px;
+      background: var(--primary);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    /* Video frame */
+    .video-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: var(--primary);
+    }
+
+    .video-frame {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 35%;
+      opacity: 0.76;
+      filter: contrast(1.06) brightness(0.88);
+      transition: opacity 0.25s ease, transform 0.35s ease;
+    }
+
+    .player-shell.is-paused .video-frame {
+      opacity: 0.62;
+    }
+
+    .scrim-top {
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 120px;
+      background: linear-gradient(to bottom, rgba(27, 27, 27, 0.96) 0%, rgba(27, 27, 27, 0.6) 55%, rgba(27, 27, 27, 0) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .scrim-bottom {
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 168px;
+      background: linear-gradient(to top, rgba(27, 27, 27, 0.98) 0%, rgba(27, 27, 27, 0.72) 55%, rgba(27, 27, 27, 0) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Top Bar */
+    .player-topbar {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 24px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn.is-active {
+      color: var(--secondary);
+      background: var(--secondary-soft);
+    }
+
+    .video-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .window-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .win-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .win-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+    }
+
+    .win-btn.win-close:hover {
+      background: var(--secondary);
+      color: var(--text-primary);
+    }
+
+    /* Center Play/Pause Overlay */
+    .center-stage {
+      position: relative;
+      z-index: 3;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .center-play-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 999px;
+      background: rgba(27, 27, 27, 0.78);
+      border: 1px solid var(--border-subtle);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
+    }
+
+    .center-play-btn:hover {
+      background: var(--secondary);
+      border-color: var(--secondary);
+      transform: scale(1.06);
+    }
+
+    .center-play-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Bottom Transport Bar */
+    .player-bottom {
+      position: relative;
+      z-index: 3;
+      padding: 0 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Scrubber Row */
+    .scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .time-label {
+      font-size: 12px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      min-width: 44px;
+    }
+
+    .time-label.time-end {
+      text-align: right;
+    }
+
+    .scrubber-track-wrap {
+      position: relative;
+      flex: 1;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .scrubber-track {
+      position: relative;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      transition: height 0.15s ease;
+    }
+
+    .scrubber-track-wrap:hover .scrubber-track {
+      height: 6px;
+    }
+
+    .scrubber-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 5.3%;
+      border-radius: 999px;
+      background: var(--secondary);
+    }
+
+    .scrubber-thumb {
+      position: absolute;
+      top: 50%;
+      left: 5.3%;
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--secondary);
+      border: 2px solid var(--text-primary);
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s ease;
+    }
+
+    .scrubber-track-wrap:hover .scrubber-thumb {
+      transform: translate(-50%, -50%) scale(1.2);
+    }
+
+    /* Controls Row */
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .controls-left,
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Volume Slider */
+    .volume-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: 4px;
+    }
+
+    .volume-track-wrap {
+      position: relative;
+      width: 84px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .volume-track {
+      position: relative;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .volume-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--secondary);
+    }
+
+    .volume-thumb {
+      position: absolute;
+      top: 50%;
+      left: 100%;
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      background: var(--secondary);
+      border: 2px solid var(--text-primary);
+      transform: translate(-50%, -50%);
+    }
+
+    /* HQ Badge & Popover */
+    .popover-anchor {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .hq-badge {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1.5px solid var(--text-primary);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .icon-btn:hover .hq-badge,
+    .icon-btn.is-active .hq-badge {
+      border-color: var(--secondary);
+      color: var(--secondary);
+    }
+
+    .speed-chip {
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: 4px 8px;
+      border-radius: 8px;
+      color: var(--text-secondary);
+    }
+
+    .quality-menu {
+      position: absolute;
+      bottom: calc(100% + 12px);
+      right: 0;
+      min-width: 140px;
+      background: var(--primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 10;
+    }
+
+    .quality-menu.is-open {
+      display: flex;
+    }
+
+    .quality-option {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .quality-option:hover {
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+    }
+
+    .quality-option.is-selected {
+      background: var(--secondary-soft);
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    .quality-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--secondary);
+    }
+  </style>
+</head>
+<body>
+  <main class="player-shell is-paused" id="playerShell">
+    <div class="video-stage">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrBoAaMdAgtj2Zbz40aDrA06LqqlnMIiHSiARftFOA3yG74-k11WTjtoH_kZ5stadZK6TnFN2t2A9YyzQbsKWvZVjUJkPe_HoZfUiUU7kYuxS8Hf2SwbdrJkagdNCL4D1mT8TYIwcqpzfovkvu9sUByFl9JBWfbaN1InyhGBEc42PcWbv1Me7lmEoNOsb4jMB1S4dF8O2i9A5j5y9nzS9YUOMyxYRv1Ufs5D49FwJES3hC6Dxx26YBntKgw" alt="Avengers: Doomsday playback frame" class="video-frame">
+      <div class="scrim-top"></div>
+      <div class="scrim-bottom"></div>
+    </div>
+
+    <!-- Top Bar -->
+    <header class="player-topbar">
+      <div class="topbar-left">
+        <button class="icon-btn" type="button" aria-label="Back to details">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5"></path>
+            <path d="M12 19l-7-7 7-7"></path>
+          </svg>
+        </button>
+        <h1 class="video-title">Avengers: Doomsday</h1>
+      </div>
+
+      <div class="window-controls">
+        <button class="win-btn" type="button" aria-label="Minimize">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M5 12h14"></path>
+          </svg>
+        </button>
+        <button class="win-btn" type="button" aria-label="Maximize">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+          </svg>
+        </button>
+        <button class="win-btn win-close" type="button" aria-label="Close player">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18"></path>
+            <path d="M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Center Play/Pause Button -->
+    <div class="center-stage">
+      <button class="center-play-btn" id="centerPlayBtn" type="button" aria-label="Play or pause">
+        <svg id="centerPauseIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+          <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+        </svg>
+        <svg id="centerPlayIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style="display:none; margin-left:2px;">
+          <polygon points="6,4 20,12 6,20"></polygon>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Bottom Transport Controls -->
+    <section class="player-bottom" aria-label="Playback controls">
+      <div class="scrubber-row">
+        <span class="time-label" id="currentTime">7:34</span>
+        <div class="scrubber-track-wrap" id="scrubberWrap" role="slider" aria-label="Seek timeline" aria-valuemin="0" aria-valuemax="8565" aria-valuenow="454">
+          <div class="scrubber-track">
+            <div class="scrubber-fill" id="scrubberFill"></div>
+            <div class="scrubber-thumb" id="scrubberThumb"></div>
+          </div>
+        </div>
+        <span class="time-label time-end" id="totalTime">2:22:45</span>
+      </div>
+
+      <div class="controls-row">
+        <div class="controls-left">
+          <button class="icon-btn" id="bottomPlayBtn" type="button" aria-label="Play or pause">
+            <svg id="bottomPauseIcon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+            <svg id="bottomPlayIcon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+              <polygon points="6,4 20,12 6,20"></polygon>
+            </svg>
+          </button>
+
+          <button class="icon-btn" id="rewindBtn" type="button" aria-label="Rewind 10 seconds">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+              <text x="12" y="15" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.5" font-weight="700" font-family="Inter, sans-serif">10</text>
+            </svg>
+          </button>
+
+          <button class="icon-btn" id="forwardBtn" type="button" aria-label="Forward 10 seconds">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path>
+              <path d="M21 3v5h-5"></path>
+              <text x="12" y="15" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.5" font-weight="700" font-family="Inter, sans-serif">10</text>
+            </svg>
+          </button>
+
+          <div class="volume-group">
+            <button class="icon-btn" id="muteBtn" type="button" aria-label="Mute or unmute">
+              <svg id="volHighIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+              <svg id="volMuteIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+              </svg>
+            </button>
+            <div class="volume-track-wrap" id="volumeWrap" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <div class="volume-track">
+                <div class="volume-fill" id="volumeFill"></div>
+                <div class="volume-thumb" id="volumeThumb"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-right">
+          <div class="popover-anchor">
+            <button class="icon-btn" id="qualityBtn" type="button" aria-label="Video quality">
+              <span class="hq-badge">HQ</span>
+            </button>
+            <div class="quality-menu" id="qualityMenu" role="menu">
+              <button class="quality-option is-selected" type="button" data-quality="1080p HD">
+                <span>1080p HD</span>
+                <span class="quality-dot"></span>
+              </button>
+              <button class="quality-option" type="button" data-quality="720p">
+                <span>720p</span>
+              </button>
+              <button class="quality-option" type="button" data-quality="480p">
+                <span>480p</span>
+              </button>
+            </div>
+          </div>
+
+          <button class="icon-btn" id="ccBtn" type="button" aria-label="Subtitles">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+              <line x1="7" y1="15" x2="11" y2="15"></line>
+              <line x1="13" y1="15" x2="17" y2="15"></line>
+              <line x1="7" y1="11" x2="17" y2="11"></line>
+            </svg>
+          </button>
+
+          <button class="icon-btn" id="audioBtn" type="button" aria-label="Audio tracks">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+          </button>
+
+          <button class="icon-btn" id="speedBtn" type="button" aria-label="Playback speed" title="Playback speed: 1.0x">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 14l4-4"></path>
+              <path d="M3.34 19a10 10 0 1 1 17.32 0"></path>
+            </svg>
+          </button>
+
+          <button class="icon-btn" id="fullscreenBtn" type="button" aria-label="Fullscreen">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+              <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+              <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+              <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const totalSeconds = 8565; // 2:22:45
+      let currentSeconds = 454; // 7:34
+      let isPlaying = false;
+      let volume = 1;
+      let isMuted = false;
+
+      const shell = document.getElementById('playerShell');
+      const centerPlayBtn = document.getElementById('centerPlayBtn');
+      const bottomPlayBtn = document.getElementById('bottomPlayBtn');
+      const centerPauseIcon = document.getElementById('centerPauseIcon');
+      const centerPlayIcon = document.getElementById('centerPlayIcon');
+      const bottomPauseIcon = document.getElementById('bottomPauseIcon');
+      const bottomPlayIcon = document.getElementById('bottomPlayIcon');
+
+      const currentTimeEl = document.getElementById('currentTime');
+      const scrubberWrap = document.getElementById('scrubberWrap');
+      const scrubberFill = document.getElementById('scrubberFill');
+      const scrubberThumb = document.getElementById('scrubberThumb');
+
+      const rewindBtn = document.getElementById('rewindBtn');
+      const forwardBtn = document.getElementById('forwardBtn');
+
+      const muteBtn = document.getElementById('muteBtn');
+      const volHighIcon = document.getElementById('volHighIcon');
+      const volMuteIcon = document.getElementById('volMuteIcon');
+      const volumeWrap = document.getElementById('volumeWrap');
+      const volumeFill = document.getElementById('volumeFill');
+      const volumeThumb = document.getElementById('volumeThumb');
+
+      const qualityBtn = document.getElementById('qualityBtn');
+      const qualityMenu = document.getElementById('qualityMenu');
+      const ccBtn = document.getElementById('ccBtn');
+      const speedBtn = document.getElementById('speedBtn');
+
+      function formatTime(sec) {
+        const s = Math.max(0, Math.min(totalSeconds, Math.floor(sec)));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        const pad = (n) => String(n).padStart(2, '0');
+        return h > 0 ? h + ':' + pad(m) + ':' + pad(r) : m + ':' + pad(r);
+      }
+
+      function renderProgress() {
+        const pct = (currentSeconds / totalSeconds) * 100;
+        scrubberFill.style.width = pct.toFixed(2) + '%';
+        scrubberThumb.style.left = pct.toFixed(2) + '%';
+        currentTimeEl.textContent = formatTime(currentSeconds);
+      }
+
+      function togglePlay() {
+        isPlaying = !isPlaying;
+        shell.classList.toggle('is-paused', !isPlaying);
+        centerPauseIcon.style.display = isPlaying ? 'none' : 'block';
+        centerPlayIcon.style.display = isPlaying ? 'block' : 'none';
+        bottomPauseIcon.style.display = isPlaying ? 'none' : 'block';
+        bottomPlayIcon.style.display = isPlaying ? 'block' : 'none';
+      }
+
+      function renderVolume() {
+        const effective = isMuted ? 0 : volume;
+        const pct = effective * 100;
+        volumeFill.style.width = pct.toFixed(0) + '%';
+        volumeThumb.style.left = pct.toFixed(0) + '%';
+        volHighIcon.style.display = effective === 0 ? 'none' : 'block';
+        volMuteIcon.style.display = effective === 0 ? 'block' : 'none';
+      }
+
+      centerPlayBtn.addEventListener('click', togglePlay);
+      bottomPlayBtn.addEventListener('click', togglePlay);
+
+      rewindBtn.addEventListener('click', function () {
+        currentSeconds = Math.max(0, currentSeconds - 10);
+        renderProgress();
+      });
+
+      forwardBtn.addEventListener('click', function () {
+        currentSeconds = Math.min(totalSeconds, currentSeconds + 10);
+        renderProgress();
+      });
+
+      scrubberWrap.addEventListener('click', function (e) {
+        const rect = scrubberWrap.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        currentSeconds = Math.round(ratio * totalSeconds);
+        renderProgress();
+      });
+
+      muteBtn.addEventListener('click', function () {
+        isMuted = !isMuted;
+        renderVolume();
+      });
+
+      volumeWrap.addEventListener('click', function (e) {
+        const rect = volumeWrap.getBoundingClientRect();
+        volume = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        isMuted = volume === 0;
+        renderVolume();
+      });
+
+      qualityBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        const open = qualityMenu.classList.toggle('is-open');
+        qualityBtn.classList.toggle('is-active', open);
+      });
+
+      qualityMenu.querySelectorAll('.quality-option').forEach(function (opt) {
+        opt.addEventListener('click', function () {
+          qualityMenu.querySelectorAll('.quality-option').forEach(function (o) {
+            o.classList.remove('is-selected');
+            const dot = o.querySelector('.quality-dot');
+            if (dot) dot.remove();
+          });
+          opt.classList.add('is-selected');
+          const dot = document.createElement('span');
+          dot.className = 'quality-dot';
+          opt.appendChild(dot);
+          qualityMenu.classList.remove('is-open');
+          qualityBtn.classList.remove('is-active');
+        });
+      });
+
+      document.addEventListener('click', function () {
+        qualityMenu.classList.remove('is-open');
+        qualityBtn.classList.remove('is-active');
+      });
+
+      ccBtn.addEventListener('click', function () {
+        ccBtn.classList.toggle('is-active');
+      });
+
+      const speeds = ['1.0x', '1.25x', '1.5x', '2.0x'];
+      let speedIdx = 0;
+      speedBtn.addEventListener('click', function () {
+        speedIdx = (speedIdx + 1) % speeds.length;
+        speedBtn.title = 'Playback speed: ' + speeds[speedIdx];
+        speedBtn.classList.toggle('is-active', speedIdx !== 0);
+      });
+
+      renderProgress();
+      renderVolume();
+    })();
+  </script>
+</body>
+</html>
