@@ -40,3 +40,6 @@ google-services.json
 # System files
 .DS_Store
 Thumbs.db
+
+# Release asset (uploaded to GitHub Releases, not committed)
+PeraFilxSetup-*.exe

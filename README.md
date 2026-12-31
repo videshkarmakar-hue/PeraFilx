@@ -13,7 +13,7 @@
 
 ### Movies. Series. Anime. Watch them alone or together.
 
-[![Version](https://img.shields.io/badge/Version-2.0.0-38E07B?style=for-the-badge&labelColor=0B0D0C)](https://github.com/xeljazwix/ShufflerApp/releases)
+[![Version](https://img.shields.io/badge/Version-2.0.0-38E07B?style=for-the-badge&labelColor=0B0D0C)](https://github.com/videshkarmakar-hue/PeraFilx/releases)
 [![Android](https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)](#-download)
 [![Android TV](https://img.shields.io/badge/Android%20TV-Available-38E07B?style=for-the-badge&logo=androidtv&logoColor=white&labelColor=0B0D0C)](#-android-tv)
 [![Windows](https://img.shields.io/badge/Windows-Available-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#%EF%B8%8F-on-windows)
@@ -23,7 +23,7 @@
 ---
 
 > [!IMPORTANT]
-> **PeraFilx 2.0 is here.** A new look from top to bottom, watch parties with friends, profiles, a feed and a public lounge, AniList sync, subtitles that find and line themselves up, and a phone remote for your TV. Download it from the [website](https://shuffler.tv.ly/#download) or the [Releases](https://github.com/xeljazwix/ShufflerApp/releases) page.
+> **PeraFilx 2.0 is here.** A new look from top to bottom, watch parties with friends, profiles, a feed and a public lounge, AniList sync, subtitles that find and line themselves up, and a phone remote for your TV. Download it from the [website](https://shuffler.tv.ly/#download) or the [Releases](https://github.com/videshkarmakar-hue/PeraFilx/releases) page.
 
 ## What is PeraFilx?
 
@@ -125,7 +125,7 @@ Full Arabic language support with a proper right-to-left layout, alongside Engli
 
 ### Install it on your PC
 
-Download **ShufflerSetup-2.0.0.exe** from the [**Releases**](https://github.com/xeljazwix/ShufflerApp/releases) page and run it. It installs just for you, with no administrator rights needed. Windows 10 (version 1809) or newer, 64-bit.
+Download **PeraFilxSetup-2.0.0.exe** from the [**Releases**](https://github.com/videshkarmakar-hue/PeraFilx/releases) page and run it. It installs just for you, with no administrator rights needed. Windows 10 (version 1809) or newer, 64-bit.
 
 Windows may show a SmartScreen warning the first time, because the installer isn't signed yet: choose **More info → Run anyway**. Already using an older PeraFilx for Windows? The new installer upgrades it in place, and keeps your sign-in, settings and downloads.
 
@@ -153,7 +153,7 @@ On your Android TV, Google TV or Fire TV, install the free **Downloader** app (b
 
 </div>
 
-Downloader fetches and installs the latest PeraFilx TV app for you, with no computer or USB stick needed. You can also grab the TV APK from the [website](https://shuffler.tv.ly/#download) or the [Releases](https://github.com/xeljazwix/ShufflerApp/releases) page.
+Downloader fetches and installs the latest PeraFilx TV app for you, with no computer or USB stick needed. You can also grab the TV APK from the [website](https://shuffler.tv.ly/#download) or the [Releases](https://github.com/videshkarmakar-hue/PeraFilx/releases) page.
 
 ---
 
@@ -210,7 +210,7 @@ Downloader fetches and installs the latest PeraFilx TV app for you, with no comp
 
 ## ⬇ Download
 
-Grab the latest version from the [**Releases**](https://github.com/xeljazwix/ShufflerApp/releases) page of this repository: `Shuffler-2.0.0-Android.apk` for phones and tablets, `Shuffler-2.0.0-TV.apk` for Android TV, and `ShufflerSetup-2.0.0.exe` for Windows.
+Grab the latest version from the [**Releases**](https://github.com/videshkarmakar-hue/PeraFilx/releases) page of this repository: [`PeraFilxSetup-2.0.0.exe`](https://github.com/videshkarmakar-hue/PeraFilx/releases/download/v2.0.0/PeraFilxSetup-2.0.0.exe) for Windows, plus `Shuffler-2.0.0-Android.apk` for phones and tablets and `Shuffler-2.0.0-TV.apk` for Android TV.
 
 Coming from a version before 1.2.4? Install 2.0.0 from here or the [website](https://shuffler.tv.ly/#download), since those versions can't reach the new account server. For Android TV, you can also use the Downloader code in the [Android TV](#-android-tv) section.
 
