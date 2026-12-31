@@ -1,0 +1,163 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discover — PeraFilx</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1B1B1B',
+        'on-primary': '#F3F0EF',
+        'secondary': '#D7263D',
+        'on-secondary': '#FFFFFF',
+        'surface': '#1B1B1B',
+        'surface-dim': '#121212',
+        'surface-container-low': '#222222',
+        'surface-container': '#282828',
+        'surface-container-high': '#313030',
+        'on-surface': '#F3F0EF',
+        'on-surface-variant': '#ADABAA',
+        'outline': '#474746',
+        'outline-variant': '#313030',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Geom"', 'sans-serif'],
+        'headline': ['"Raleway"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['80px', { lineHeight: '80px', letterSpacing: '-2px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geom:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-secondary selection:text-on-secondary">
+
+  <div class="min-h-[884px] flex items-start bg-surface text-on-surface p-gutter-xl gap-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Vertically Centered Side Floating Navigation Bar -->
+    <aside aria-label="Side floating navigation bar" class="w-16 shrink-0 min-h-[884px] flex items-center justify-center" data-stitch-vh="min-h-[884px]===min-h-screen">
+      <nav aria-label="Primary" class="flex flex-col items-center gap-gutter-sm py-gutter-md px-gutter-xs rounded-full bg-surface-container-low border border-outline-variant">
+        <a href="#home" aria-label="PeraFilx Home" class="w-10 h-10 rounded-full flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+          <span class="w-7 h-7 rounded-sm bg-secondary text-on-secondary inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+          </span>
+        </a>
+
+        <div class="w-6 border-t border-outline-variant" role="separator"></div>
+
+        <a href="#home" aria-label="Home" class="w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container flex items-center justify-center transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+        </a>
+        <a href="#discover" aria-label="Discover" aria-current="page" class="w-10 h-10 rounded-full bg-secondary text-on-secondary flex items-center justify-center transition-colors">
+          <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">explore</span>
+        </a>
+        <a href="#my-list" aria-label="My List" class="w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container flex items-center justify-center transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">favorite</span>
+        </a>
+        <a href="#downloads" aria-label="Downloads" class="w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container flex items-center justify-center transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+        </a>
+        <a href="#perafilx" aria-label="PeraFilx" class="w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container flex items-center justify-center transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+        </a>
+
+        <div class="w-6 border-t border-outline-variant" role="separator"></div>
+
+        <a href="#settings" aria-label="Settings" class="w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container flex items-center justify-center transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Discover Workspace -->
+    
+  </div>
+
+  <script>
+    (function () {
+      var pills = document.querySelectorAll('.genre-pill');
+      pills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          pills.forEach(function (p) {
+            p.setAttribute('aria-selected', 'false');
+            p.classList.remove('bg-secondary', 'text-on-secondary');
+            p.classList.add('text-on-surface-variant');
+          });
+          pill.setAttribute('aria-selected', 'true');
+          pill.classList.remove('text-on-surface-variant');
+          pill.classList.add('bg-secondary', 'text-on-secondary');
+        });
+      });
+    })();
+  </script>
+
+
+<iframe data-snapdom-internal aria-hidden="true" style="position: absolute; left: -9999px; top: 0px; width: 0px; height: 0px; border: 0px; visibility: hidden; pointer-events: none;"></iframe></body></html>

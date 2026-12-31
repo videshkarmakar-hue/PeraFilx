@@ -1,0 +1,416 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PeraFilx — Home · Floating Nav Sections</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1B1B1B',
+        'on-primary': '#F3F0EF',
+        'secondary': '#D7263D',
+        'on-secondary': '#FFFFFF',
+        'surface': '#1B1B1B',
+        'surface-dim': '#121212',
+        'surface-container-low': '#222222',
+        'surface-container': '#282828',
+        'surface-container-high': '#313030',
+        'on-surface': '#F3F0EF',
+        'on-surface-variant': '#ADABAA',
+        'outline': '#474746',
+        'outline-variant': '#313030',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Geom"', 'sans-serif'],
+        'headline': ['"Raleway"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['80px', { lineHeight: '80px', letterSpacing: '-2px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geom:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-secondary selection:text-on-secondary">
+
+  <div class="min-h-[1024px] flex bg-surface text-on-surface pl-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Segmented Side Floating Navigation Bar Sections -->
+    <aside aria-label="Side floating navigation sections" class="w-16 shrink-0 min-h-[1024px] flex flex-col items-center justify-center gap-gutter-md py-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <!-- Brand Floating Capsule -->
+      <a href="#home" aria-label="PeraFilx Home" class="w-12 h-12 rounded-full bg-surface-container-low border border-outline-variant flex items-center justify-center hover:border-secondary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+        <span class="w-7 h-7 rounded-sm bg-secondary text-on-secondary inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+        </span>
+      </a>
+
+      <!-- Browse Floating Section -->
+      <nav aria-label="Browse" class="flex flex-col items-center gap-gutter-xs p-gutter-xs rounded-full bg-surface-container-low border border-outline-variant">
+        <a href="#home" aria-current="page" aria-label="Home" class="w-10 h-10 rounded-full bg-secondary text-on-secondary flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+          <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+        </a>
+        <a href="#discover" aria-label="Discover" class="w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">explore</span>
+        </a>
+        <a href="#perafilx" aria-label="PeraFilx" class="w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+        </a>
+      </nav>
+
+      <!-- Library Floating Section -->
+      <nav aria-label="Library" class="flex flex-col items-center gap-gutter-xs p-gutter-xs rounded-full bg-surface-container-low border border-outline-variant">
+        <a href="#my-list" aria-label="My List" class="w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">favorite</span>
+        </a>
+        <a href="#watch-parties" aria-label="Watch parties" class="w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">groups</span>
+        </a>
+        <a href="#downloads" aria-label="Downloads" class="w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+        </a>
+      </nav>
+
+      <!-- System Floating Section -->
+      <nav aria-label="System" class="flex flex-col items-center gap-gutter-xs p-gutter-xs rounded-full bg-surface-container-low border border-outline-variant">
+        <a href="#notifications" aria-label="Notifications" class="w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+        </a>
+        <a href="#history" aria-label="History" class="w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+        </a>
+        <a href="#settings" aria-label="Settings" class="w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Minimalist Top Header -->
+      <header class="flex items-center justify-between gap-gutter-lg px-page-margin py-gutter-lg">
+        <div class="flex items-center gap-gutter-xl">
+          <span data-design-text-token="title-md" class="font-title text-title-md tracking-widest uppercase text-on-surface">PeraFilx</span>
+
+          <!-- Category Tabs -->
+          <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+            <div role="tablist" aria-label="Media categories" class="inline-flex items-center gap-gutter-lg">
+              <button role="tab" id="tab-movies" aria-selected="true" tabindex="0" class="pb-gutter-xs border-b-2 border-secondary text-on-surface transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Movies</span>
+              </button>
+              <button role="tab" id="tab-series" aria-selected="false" tabindex="-1" class="pb-gutter-xs border-b-2 border-surface text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Series</span>
+              </button>
+              <button role="tab" id="tab-anime" aria-selected="false" tabindex="-1" class="pb-gutter-xs border-b-2 border-surface text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Anime</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <!-- Search -->
+          <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="flex items-center gap-gutter-sm w-80 px-gutter-md py-gutter-xs rounded-full bg-surface-container-low border border-outline-variant focus-within:border-secondary transition-colors duration-state-change ease-state-change">
+            <button type="submit" aria-label="Submit search" class="flex items-center justify-center text-on-surface-variant hover:text-on-surface">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
+            </button>
+            <input id="global-search" type="search" aria-label="Search movies, series, anime, people" placeholder="Search movies, series, anime, people" class="w-full bg-surface-container-low border-0 p-0 text-body-sm text-on-surface placeholder:text-on-surface-variant focus:ring-0">
+            <kbd class="font-mono text-mono-sm text-on-surface-variant bg-surface-container px-gutter-sm py-gutter-xs rounded-sm border border-outline-variant shrink-0">Ctrl K</kbd>
+          </form>
+
+          <!-- Surprise Me -->
+          <button id="surprise-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm h-10 px-gutter-md rounded-full bg-surface-container-low border border-outline-variant text-on-surface hover:border-secondary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary shrink-0">
+            <span class="material-symbols-outlined text-title-md text-secondary" aria-hidden="true">shuffle</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Surprise Me</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 px-page-margin pb-gutter-xl flex flex-col gap-gutter-xl">
+
+        <!-- Widescreen Editorial Shuffle Deck Stage -->
+        <section aria-labelledby="hero-title" class="relative rounded-lg overflow-hidden border border-outline-variant bg-surface-dim min-h-[380px] flex items-center">
+          <img id="hero-backdrop" src="https://lh3.googleusercontent.com/aida/ALJJyrBD2n0FrSBR8N1gvwe4saiQGTUrnPyMUMZ80U7wto4MZwP65yHzvjnOfLGCuh8CJmRWOGUkpRsNHgKpEwm0mKyNvHfH8Cig2zMN-KIwvm_U-w_Of2rlRVwwtQE6sc9N3MSr_Dt5XXGty7vOTNUHhBzDI3_euFRf1wJ3sZcxsKT4RG4tqUEd2NWAPaVPN-3wi7Q5puI59nSLJuqOYIHf1nJhITmlpPNgm4DtowhUIPVRNh-PFrdb7YCprOk-DA" alt="Jumanji: Open World cinema still" class="absolute inset-0 w-full h-full object-cover">
+          <div class="absolute inset-0 bg-gradient-to-r from-surface via-surface/90 to-surface/20" aria-hidden="true"></div>
+
+          <div class="relative z-10 w-full p-gutter-xl flex items-end justify-between gap-gutter-xl">
+            <div class="flex flex-col gap-gutter-md max-w-xl">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-2 h-2 rounded-full bg-secondary" aria-hidden="true"></span>
+                <span data-component-id="typography-label" data-component-type="typography" data-component-variant="label" data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Shuffle Deck</span>
+              </div>
+
+              <h1 id="hero-title" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface text-balance">Jumanji: Open World</h1>
+
+              <div class="flex items-center gap-gutter-sm text-on-surface-variant tabular-nums">
+                <span data-design-text-token="body-sm" id="hero-year" class="font-body text-body-sm">2026</span>
+                <span aria-hidden="true">·</span>
+                <span data-design-text-token="body-sm" id="hero-genre" class="font-body text-body-sm">Adventure</span>
+                <span aria-hidden="true">·</span>
+                <span class="inline-flex items-center gap-gutter-xs text-on-surface">
+                  <span class="material-symbols-outlined text-body-sm text-secondary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span data-design-text-token="body-sm" id="hero-rating" class="font-body text-body-sm">6.9</span>
+                </span>
+              </div>
+
+              <p id="hero-synopsis" data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant max-w-prose text-pretty">Our heroes have escaped the ever-changing jungles of Jumanji before, but this time, the game comes home—as Jumanji breaks free of its console, unleashing its chaos into our world.</p>
+
+              <div class="flex items-center gap-gutter-md pt-gutter-sm">
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm h-10 px-gutter-lg rounded-full bg-secondary text-on-secondary hover:opacity-90 transition-opacity duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Watch Now</span>
+                </button>
+
+                <button id="fav-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Add to My List" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-low border border-outline-variant text-on-surface hover:border-secondary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">favorite_border</span>
+                </button>
+
+                <button id="next-deck-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Next in Shuffle Deck" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-low border border-outline-variant text-on-surface hover:border-secondary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">skip_next</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-sm bg-surface/80 border border-outline-variant px-gutter-md py-gutter-xs rounded-full">
+              <span data-design-text-token="mono-sm" id="deck-counter" class="font-mono text-mono-sm text-on-surface tabular-nums">01 / 03</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Swiss-Editorial Top 10 Today (Crisp Numbering) -->
+        <section aria-labelledby="top10-heading" class="flex flex-col gap-gutter-md">
+          <div class="flex items-baseline justify-between">
+            <h2 id="top10-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Top 10 today</h2>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">01 — 05</span>
+          </div>
+
+          <div class="grid grid-cols-5 gap-gutter-lg items-stretch">
+
+            <!-- #1 -->
+            <a href="#watch-1" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group flex flex-col gap-gutter-sm border-t-2 border-secondary pt-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <div class="flex items-baseline justify-between">
+                <span data-design-text-token="headline-lg" class="font-display text-headline-lg tabular-nums text-on-surface">01</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant uppercase">Sci-Fi</span>
+              </div>
+              <div class="w-full aspect-[2/3] rounded-sm overflow-hidden border border-outline-variant bg-surface-container-low group-hover:border-secondary transition-colors duration-state-change ease-state-change">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBzyYLownnE_jamfaRCGzHu743goEFpC4w0l53i3A3Ce6rqChMIs1C8k8iSZHMtT3WnBX61LwX_pJlG7tGFk7ZwlU9dfAii_Ar56CwVCFGWusT_ADC8NNBRVnO36t9Mh_UA2f4-mlkOANBP_RS85C4iOXSm3mHNBatwZKtaQeRU1_agY4lmBhWes7JBkdFDbq2_kjJHROzhtcxmQWVBzILuJqq8Q2BryCVLH3aFwk91UchSB-3e" alt="Avengers: Doomsday" class="w-full h-full object-cover">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="body-md" class="font-title text-body-md text-on-surface truncate">Avengers: Doomsday</h3>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">2026</span>
+              </div>
+            </a>
+
+            <!-- #2 -->
+            <a href="#watch-2" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group flex flex-col gap-gutter-sm border-t-2 border-outline-variant hover:border-secondary pt-gutter-sm transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <div class="flex items-baseline justify-between">
+                <span data-design-text-token="headline-lg" class="font-display text-headline-lg tabular-nums text-on-surface-variant group-hover:text-on-surface transition-colors duration-state-change ease-state-change">02</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant uppercase">Drama</span>
+              </div>
+              <div class="w-full aspect-[2/3] rounded-sm overflow-hidden border border-outline-variant bg-surface-container-low group-hover:border-secondary transition-colors duration-state-change ease-state-change">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBW1h_9XMp1eZ3iQL2zxmHPILQCmZ-hjU60R0_DAP5eJRPzB2MPpR-6AS2DjwgTMZ8dLDXpgVEcL3YAAyg57f-TNtDSrp-osLDUFprAiho09t09CGZ-exoIItqh1RqMTgKpaxC9Y_24O5YbhxUvz02m3KgnIJ_dzY6audSthuJ9ZGVqhlilyE9IK3kYkWaXKLFuesxxpf-iIxMkyszYbtG078bGE2M47tGiOazFyxhiGYpSWgrf" alt="Dune: Part Three" class="w-full h-full object-cover">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="body-md" class="font-title text-body-md text-on-surface truncate">Dune: Part Three</h3>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">2026</span>
+              </div>
+            </a>
+
+            <!-- #3 -->
+            <a href="#watch-3" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group flex flex-col gap-gutter-sm border-t-2 border-outline-variant hover:border-secondary pt-gutter-sm transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <div class="flex items-baseline justify-between">
+                <span data-design-text-token="headline-lg" class="font-display text-headline-lg tabular-nums text-on-surface-variant group-hover:text-on-surface transition-colors duration-state-change ease-state-change">03</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant uppercase">Action</span>
+              </div>
+              <div class="w-full aspect-[2/3] rounded-sm overflow-hidden border border-outline-variant bg-surface-container-low group-hover:border-secondary transition-colors duration-state-change ease-state-change">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDDaTa-DpTrP0bEikxtCSQ5dOjU-guI24Qdj3k3eL5wvapd5Kbp2-G4lQrpoa3dOZQlIz9tVp_M5NxwA1BfMb7wl0KjqYNvqDJnLJXGteDIllnZ6Q9J2DcdBnIHTu4IHPBcjyOGzgQfxAcQJbuGs34geblc2l4YZNgcXUudhX5gl0H_o8pc3_TGPWeiYDSMsw4WHn-hzkz7eVmdbSTlTsvuQwJwyi08FRCtM6zPzlkSCevWE_RV" alt="Spider-Man: Brand New Day" class="w-full h-full object-cover">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="body-md" class="font-title text-body-md text-on-surface truncate">Spider-Man: Brand New Day</h3>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">2026</span>
+              </div>
+            </a>
+
+            <!-- #4 -->
+            <a href="#watch-4" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group flex flex-col gap-gutter-sm border-t-2 border-outline-variant hover:border-secondary pt-gutter-sm transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <div class="flex items-baseline justify-between">
+                <span data-design-text-token="headline-lg" class="font-display text-headline-lg tabular-nums text-on-surface-variant group-hover:text-on-surface transition-colors duration-state-change ease-state-change">04</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant uppercase">Noir</span>
+              </div>
+              <div class="w-full aspect-[2/3] rounded-sm overflow-hidden border border-outline-variant bg-surface-container-low group-hover:border-secondary transition-colors duration-state-change ease-state-change">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrD085igr6xVp02y3PZQ2xnEgMk4tVDixoFqpGIuu2bu2EU1AjPpvhTaEznetXRF9Hjf6BoGjlJ-RpG4KawN8O98TBD4U4dKoNMxrWXSu2a9FVHnSKR6hueEFO37O8g5xpsqHngTU0cVIINgm2ZdE9l668fIUANHfT1oxdWOLjmUaXqt2TsbkKe_w0S09CwHDBRogEqf9mB8B4J7J2tV2J30KDbTS3xBQdjPGBJHOgglQH-0ezU" alt="The Adventures of Cliff Booth" class="w-full h-full object-cover">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="body-md" class="font-title text-body-md text-on-surface truncate">Cliff Booth</h3>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">2026</span>
+              </div>
+            </a>
+
+            <!-- #5 -->
+            <a href="#watch-5" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group flex flex-col gap-gutter-sm border-t-2 border-outline-variant hover:border-secondary pt-gutter-sm transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <div class="flex items-baseline justify-between">
+                <span data-design-text-token="headline-lg" class="font-display text-headline-lg tabular-nums text-on-surface-variant group-hover:text-on-surface transition-colors duration-state-change ease-state-change">05</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant uppercase">Thriller</span>
+              </div>
+              <div class="w-full aspect-[2/3] rounded-sm overflow-hidden border border-outline-variant bg-surface-container-low group-hover:border-secondary transition-colors duration-state-change ease-state-change">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrA8sHN6iBX4dUlSwRDqwu1OuceDcRkR5Dk_-mZI-REj3rye6I5g9Xfux7H2zFAmp08S1nvlKkE-ydbZJh0PP26xbGNTtzmq3j7ODIwngLoe9Qdc3HHYQrXGpwrenJFxPgR48_gUJQvq8Q0I9fNado2yXSnOFBvdnmVadd1xJQCMOgtH_ffhqEm21JOMn7A0-K7-g_ULy0nGTJke2DPqX-RQ2SHrel9jUfjXk2w_hn6hIdveHgrg" alt="Sunrise on the Reaping" class="w-full h-full object-cover">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="body-md" class="font-title text-body-md text-on-surface truncate">Sunrise on the Reaping</h3>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">2026</span>
+              </div>
+            </a>
+
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script data-stitch-original-script="d426ec35a24ac8b7===../../images/hero_jumanji_wide.jpg|||6161668819d6672f===../../images/poster_top2.jpg|||3842424f1bd79e58===../../images/poster_top4.jpg">
+    (function () {
+      var tabs = document.querySelectorAll('[role="tab"]');
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          tabs.forEach(function (t) {
+            t.setAttribute('aria-selected', 'false');
+            t.setAttribute('tabindex', '-1');
+            t.classList.remove('border-secondary', 'text-on-surface');
+            t.classList.add('border-surface', 'text-on-surface-variant');
+          });
+          tab.setAttribute('aria-selected', 'true');
+          tab.setAttribute('tabindex', '0');
+          tab.classList.remove('border-surface', 'text-on-surface-variant');
+          tab.classList.add('border-secondary', 'text-on-surface');
+        });
+      });
+
+      var deck = [
+        {
+          title: 'Jumanji: Open World',
+          year: '2026',
+          genre: 'Adventure',
+          rating: '6.9',
+          backdrop: 'https://lh3.googleusercontent.com/aida/ALJJyrBD2n0FrSBR8N1gvwe4saiQGTUrnPyMUMZ80U7wto4MZwP65yHzvjnOfLGCuh8CJmRWOGUkpRsNHgKpEwm0mKyNvHfH8Cig2zMN-KIwvm_U-w_Of2rlRVwwtQE6sc9N3MSr_Dt5XXGty7vOTNUHhBzDI3_euFRf1wJ3sZcxsKT4RG4tqUEd2NWAPaVPN-3wi7Q5puI59nSLJuqOYIHf1nJhITmlpPNgm4DtowhUIPVRNh-PFrdb7YCprOk-DA',
+          synopsis: 'Our heroes have escaped the ever-changing jungles of Jumanji before, but this time, the game comes home—as Jumanji breaks free of its console, unleashing its chaos into our world.'
+        },
+        {
+          title: 'Dune: Part Three',
+          year: '2026',
+          genre: 'Sci-Fi',
+          rating: '8.4',
+          backdrop: 'https://lh3.googleusercontent.com/aida/ALJJyrBW1h_9XMp1eZ3iQL2zxmHPILQCmZ-hjU60R0_DAP5eJRPzB2MPpR-6AS2DjwgTMZ8dLDXpgVEcL3YAAyg57f-TNtDSrp-osLDUFprAiho09t09CGZ-exoIItqh1RqMTgKpaxC9Y_24O5YbhxUvz02m3KgnIJ_dzY6audSthuJ9ZGVqhlilyE9IK3kYkWaXKLFuesxxpf-iIxMkyszYbtG078bGE2M47tGiOazFyxhiGYpSWgrf',
+          synopsis: 'Twelve years into his reign as Emperor, Paul Atreides faces quiet conspiracies across the desert sands as the weight of prophecy reshapes the universe.'
+        },
+        {
+          title: 'Cliff Booth',
+          year: '2026',
+          genre: 'Noir',
+          rating: '7.8',
+          backdrop: 'https://lh3.googleusercontent.com/aida/ALJJyrD085igr6xVp02y3PZQ2xnEgMk4tVDixoFqpGIuu2bu2EU1AjPpvhTaEznetXRF9Hjf6BoGjlJ-RpG4KawN8O98TBD4U4dKoNMxrWXSu2a9FVHnSKR6hueEFO37O8g5xpsqHngTU0cVIINgm2ZdE9l668fIUANHfT1oxdWOLjmUaXqt2TsbkKe_w0S09CwHDBRogEqf9mB8B4J7J2tV2J30KDbTS3xBQdjPGBJHOgglQH-0ezU',
+          synopsis: 'After the twilight of the studio golden age, a veteran stuntman drifts through neon-lit Los Angeles taking quiet jobs that rarely stay simple.'
+        }
+      ];
+
+      var idx = 0;
+      function showCard(i) {
+        idx = i % deck.length;
+        var item = deck[idx];
+        document.getElementById('hero-title').textContent = item.title;
+        document.getElementById('hero-year').textContent = item.year;
+        document.getElementById('hero-genre').textContent = item.genre;
+        document.getElementById('hero-rating').textContent = item.rating;
+        document.getElementById('hero-synopsis').textContent = item.synopsis;
+        document.getElementById('hero-backdrop').src = item.backdrop;
+        document.getElementById('deck-counter').textContent = '0' + (idx + 1) + ' / 0' + deck.length;
+      }
+
+      var nextBtn = document.getElementById('next-deck-btn');
+      var surpriseBtn = document.getElementById('surprise-btn');
+      if (nextBtn) nextBtn.addEventListener('click', function () { showCard(idx + 1); });
+      if (surpriseBtn) surpriseBtn.addEventListener('click', function () { showCard(idx + 1); });
+
+      var favBtn = document.getElementById('fav-btn');
+      if (favBtn) {
+        favBtn.addEventListener('click', function () {
+          var icon = favBtn.querySelector('.material-symbols-outlined');
+          var isFilled = icon.textContent.trim() === 'favorite';
+          icon.textContent = isFilled ? 'favorite_border' : 'favorite';
+          icon.style.fontVariationSettings = isFilled ? "'FILL' 0" : "'FILL' 1";
+          icon.classList.toggle('text-secondary', !isFilled);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

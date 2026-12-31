@@ -1,0 +1,52 @@
+﻿#define AppName "PeraFilx"
+#define AppVersion "2.0.0"
+#define AppExeName "shuffler.exe"
+#define SourceDir "D:\\--\\PeraFilx"
+
+[Setup]
+AppId={{8F2C1A3B-4D5E-6789-ABCD-EF0123456789}
+AppName={#AppName}
+AppVersion={#AppVersion}
+AppPublisher=PeraFilx
+AppPublisherURL=https://github.com/xeljazwix/ShufflerApp
+AppSupportURL=https://github.com/xeljazwix/ShufflerApp
+AppUpdatesURL=https://github.com/xeljazwix/ShufflerApp/releases
+DefaultDirName={localappdata}\Programs\{#AppName}
+DefaultGroupName={#AppName}
+DisableProgramGroupPage=yes
+PrivilegesRequired=lowest
+PrivilegesRequiredOverridesAllowed=dialog
+OutputDir=.
+OutputBaseFilename={#AppName}Setup-{#AppVersion}
+Compression=lzma2/ultra64
+SolidCompression=yes
+WizardStyle=modern
+SetupIconFile=C:\Users\vides\AppData\Local\Temp\opencode\perafilx_work\peraflix.ico
+WizardImageFile=C:\Users\vides\AppData\Local\Temp\opencode\perafilx_work\wizard_large.bmp
+WizardSmallImageFile=C:\Users\vides\AppData\Local\Temp\opencode\perafilx_work\wizard_small.bmp
+UninstallDisplayIcon={app}\{#AppExeName}
+UninstallDisplayName={#AppName}
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+DisableWelcomePage=no
+DisableDirPage=no
+DisableReadyPage=no
+
+[Languages]
+Name: "english"; MessagesFile: "compiler:Default.isl"
+
+[Tasks]
+Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Additional shortcuts:"; Flags: unchecked
+
+[Files]
+Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "unins000.exe,unins000.dat"
+
+[Icons]
+Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExeName}"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: desktopicon
+
+[Run]
+Filename: "{app}\{#AppExeName}"; Description: "Launch {#AppName}"; Flags: nowait postinstall skipifsilent
+
+[UninstallDelete]
+Type: filesandordirs; Name: "{app}"

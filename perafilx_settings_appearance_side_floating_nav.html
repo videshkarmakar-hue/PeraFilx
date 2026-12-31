@@ -1,0 +1,447 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PeraFilx — Settings · Side Floating Nav</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1B1B1B',
+        'on-primary': '#F3F0EF',
+        'secondary': '#D7263D',
+        'on-secondary': '#FFFFFF',
+        'surface': '#1B1B1B',
+        'surface-dim': '#121212',
+        'surface-container-low': '#222222',
+        'surface-container': '#282828',
+        'surface-container-high': '#313030',
+        'on-surface': '#F3F0EF',
+        'on-surface-variant': '#ADABAA',
+        'outline': '#474746',
+        'outline-variant': '#313030',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Geom"', 'sans-serif'],
+        'headline': ['"Raleway"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['80px', { lineHeight: '80px', letterSpacing: '-2px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geom:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-secondary selection:text-on-secondary">
+
+  <div class="min-h-[1024px] flex bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Side Floating Navigation Bar Section UI -->
+    <aside aria-label="Primary Navigation" class="shrink-0 pl-gutter-lg py-gutter-lg">
+      <div class="sticky top-0 h-[calc(1024px-3rem)] flex items-center" data-stitch-vh="h-[calc(1024px-3rem)]===h-[calc(100vh-3rem)]">
+        <div class="w-48 bg-surface-container-low border border-outline-variant rounded-lg p-gutter-sm flex flex-col gap-gutter-sm">
+
+          <!-- Brand Header -->
+          <a href="#home" aria-label="PeraFilx Home" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+            <span class="w-7 h-7 rounded-sm bg-secondary text-on-secondary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+            </span>
+            <span data-design-text-token="title-md" class="font-display text-title-md tracking-wider uppercase text-on-surface">PeraFilx</span>
+          </a>
+
+          <!-- Section: Menu -->
+          <nav aria-label="Menu" class="border-t border-outline-variant pt-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant px-gutter-sm pb-gutter-xs">Menu</span>
+
+            <a href="#home" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Home</span>
+            </a>
+
+            <a href="#discover" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">explore</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Discover</span>
+            </a>
+
+            <a href="#shuffler" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">PeraFilx</span>
+            </a>
+          </nav>
+
+          <!-- Section: Library -->
+          <nav aria-label="Library" class="border-t border-outline-variant pt-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant px-gutter-sm pb-gutter-xs">Library</span>
+
+            <a href="#my-list" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">favorite</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">My List</span>
+            </a>
+
+            <a href="#watch-parties" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">groups</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Watch Parties</span>
+            </a>
+
+            <a href="#downloads" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Downloads</span>
+            </a>
+          </nav>
+
+          <!-- Section: Account -->
+          <nav aria-label="Account" class="border-t border-outline-variant pt-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant px-gutter-sm pb-gutter-xs">Account</span>
+
+            <a href="#notifications" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Notifications</span>
+            </a>
+
+            <a href="#history" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">History</span>
+            </a>
+
+            <a href="#settings" aria-current="page" class="relative flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm bg-surface-container text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <span class="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-full bg-secondary" aria-hidden="true"></span>
+              <span class="material-symbols-outlined text-title-md text-secondary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">settings</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Settings</span>
+            </a>
+          </nav>
+
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Minimal 3-Element Header -->
+      <header class="border-b border-outline-variant bg-surface px-page-margin py-gutter-md">
+        <div class="max-w-5xl mx-auto flex items-center justify-between gap-gutter-lg">
+
+          <a href="#home" class="inline-flex items-center gap-gutter-xs text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Back to PeraFilx</span>
+          </a>
+
+          <a href="#home" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded">
+            <span class="w-6 h-6 rounded-sm bg-secondary text-on-secondary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+            </span>
+            <span data-design-text-token="title-md" class="font-title text-title-md tracking-widest uppercase text-on-surface">PeraFilx</span>
+          </a>
+
+          <label class="flex items-center gap-gutter-sm w-64 px-gutter-md py-gutter-xs rounded-full bg-surface-container-low border border-outline-variant focus-within:border-secondary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md text-on-surface-variant shrink-0" aria-hidden="true">search</span>
+            <input id="settings-search" type="search" aria-label="Search settings" placeholder="Search settings..." class="w-full bg-surface-container-low border-0 p-0 text-body-sm text-on-surface placeholder:text-on-surface-variant focus:ring-0">
+            <kbd class="font-mono text-mono-sm text-on-surface-variant bg-surface-container px-gutter-xs py-gutter-xs rounded-sm border border-outline-variant shrink-0">⌘K</kbd>
+          </label>
+
+        </div>
+      </header>
+
+      <!-- Main Modular Settings Hub -->
+      <main class="flex-1 w-full max-w-5xl mx-auto px-page-margin py-section flex flex-col gap-gutter-xl">
+
+        <!-- Title & Category Pill Strip -->
+        <div class="flex flex-col gap-gutter-lg">
+          <div class="flex items-baseline justify-between gap-gutter-lg">
+            <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface leading-none">Settings</h1>
+            <span id="settings-count" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">APPEARANCE · 4 CONTROLS</span>
+          </div>
+
+          <nav aria-label="Settings categories" class="flex flex-wrap items-center gap-gutter-sm">
+            <a href="#appearance" aria-current="page" class="inline-flex items-center h-9 px-gutter-md rounded-full bg-secondary text-on-secondary">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Appearance</span>
+            </a>
+            <a href="#anilist" class="inline-flex items-center h-9 px-gutter-md rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant hover:text-on-surface hover:border-outline transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">AniList</span>
+            </a>
+            <a href="#subtitles" class="inline-flex items-center h-9 px-gutter-md rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant hover:text-on-surface hover:border-outline transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Subtitles</span>
+            </a>
+            <a href="#streaming-mode" class="inline-flex items-center h-9 px-gutter-md rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant hover:text-on-surface hover:border-outline transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Streaming Mode</span>
+            </a>
+            <a href="#general" class="inline-flex items-center h-9 px-gutter-md rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant hover:text-on-surface hover:border-outline transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">General</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- 2x2 Modular Bento Grid -->
+        <section aria-label="Appearance controls" id="settings-grid" class="grid grid-cols-2 gap-gutter-lg items-stretch">
+
+          <!-- Tile 1: Theme Mode (Visual Swatches) -->
+          <article class="setting-tile p-gutter-lg rounded-lg bg-surface-container-low border border-outline-variant flex flex-col justify-between gap-gutter-lg" data-keywords="theme mode light dark system default">
+            <div class="flex items-center gap-gutter-md">
+              <span class="w-10 h-10 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md text-secondary" aria-hidden="true">palette</span>
+              </span>
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Theme Mode</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Choose how PeraFilx renders across your workspace.</p>
+              </div>
+            </div>
+
+            <div role="radiogroup" aria-label="Theme Mode" class="grid grid-cols-3 gap-gutter-sm">
+              <button type="button" role="radio" aria-checked="false" data-group="theme" class="tile-radio p-gutter-sm rounded border border-outline-variant bg-surface flex flex-col gap-gutter-sm text-left hover:border-outline transition-colors duration-state-change ease-state-change">
+                <span class="w-full h-10 rounded-sm bg-on-surface border border-outline-variant flex items-end p-gutter-xs">
+                  <span class="w-3 h-1.5 rounded-full bg-secondary"></span>
+                </span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Light Mode</span>
+              </button>
+
+              <button type="button" role="radio" aria-checked="true" data-group="theme" class="tile-radio p-gutter-sm rounded border border-secondary bg-surface flex flex-col gap-gutter-sm text-left transition-colors duration-state-change ease-state-change">
+                <span class="w-full h-10 rounded-sm bg-surface-dim border border-outline-variant flex items-end p-gutter-xs">
+                  <span class="w-3 h-1.5 rounded-full bg-secondary"></span>
+                </span>
+                <span class="inline-flex items-center gap-gutter-xs">
+                  <span class="radio-dot w-1.5 h-1.5 rounded-full bg-secondary" aria-hidden="true"></span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Dark Mode</span>
+                </span>
+              </button>
+
+              <button type="button" role="radio" aria-checked="false" data-group="theme" class="tile-radio p-gutter-sm rounded border border-outline-variant bg-surface flex flex-col gap-gutter-sm text-left hover:border-outline transition-colors duration-state-change ease-state-change">
+                <span class="w-full h-10 rounded-sm overflow-hidden border border-outline-variant grid grid-cols-2">
+                  <span class="bg-on-surface"></span>
+                  <span class="bg-surface-dim"></span>
+                </span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">System Default</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Tile 2: App Language -->
+          <article class="setting-tile p-gutter-lg rounded-lg bg-surface-container-low border border-outline-variant flex flex-col justify-between gap-gutter-lg" data-keywords="app language english arabic">
+            <div class="flex items-center gap-gutter-md">
+              <span class="w-10 h-10 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md text-secondary" aria-hidden="true">translate</span>
+              </span>
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">App Language</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Select the display language for menus and controls.</p>
+              </div>
+            </div>
+
+            <div role="radiogroup" aria-label="App Language" class="grid grid-cols-2 gap-gutter-sm">
+              <button type="button" role="radio" aria-checked="true" data-group="language" class="tile-radio p-gutter-md rounded border border-secondary bg-surface flex items-center justify-between transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">English</span>
+                <span class="radio-dot w-2 h-2 rounded-full bg-secondary" aria-hidden="true"></span>
+              </button>
+
+              <button type="button" role="radio" aria-checked="false" data-group="language" class="tile-radio p-gutter-md rounded border border-outline-variant bg-surface flex items-center justify-between hover:border-outline transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface-variant">العربية</span>
+                <span class="radio-dot w-2 h-2 rounded-full bg-outline" aria-hidden="true"></span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Tile 3: Reduce Motion -->
+          <article class="setting-tile p-gutter-lg rounded-lg bg-surface-container-low border border-outline-variant flex items-center justify-between gap-gutter-lg" data-keywords="reduce motion animations transitions">
+            <div class="flex items-center gap-gutter-md">
+              <span class="w-10 h-10 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md text-secondary" aria-hidden="true">motion_photos_off</span>
+              </span>
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Reduce Motion</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Disable non-essential animations and transitions</p>
+              </div>
+            </div>
+
+            <button type="button" role="switch" aria-checked="false" aria-label="Reduce Motion" class="toggle-switch relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border border-outline bg-surface-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <span class="toggle-knob pointer-events-none inline-block h-5 w-5 translate-x-1 rounded-full bg-on-surface transition-transform duration-state-change ease-state-change"></span>
+            </button>
+          </article>
+
+          <!-- Tile 4: Interface sounds -->
+          <article class="setting-tile p-gutter-lg rounded-lg bg-surface-container-low border border-outline-variant flex items-center justify-between gap-gutter-lg" data-keywords="interface sounds audio taps switches lists playback">
+            <div class="flex items-center gap-gutter-md">
+              <span class="w-10 h-10 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md text-secondary" aria-hidden="true">volume_up</span>
+              </span>
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Interface sounds</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Short sounds for taps, switches, lists and playback</p>
+              </div>
+            </div>
+
+            <button type="button" role="switch" aria-checked="false" aria-label="Interface sounds" class="toggle-switch relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border border-outline bg-surface-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <span class="toggle-knob pointer-events-none inline-block h-5 w-5 translate-x-1 rounded-full bg-on-surface transition-transform duration-state-change ease-state-change"></span>
+            </button>
+          </article>
+
+        </section>
+
+        <!-- Empty Search State -->
+        <div id="settings-empty" hidden class="py-gutter-xl text-center rounded-lg border border-outline-variant bg-surface-container-low">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">No appearance settings match your search.</p>
+        </div>
+
+      </main>
+
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      // Modular tile radio groups (Theme Mode & App Language)
+      document.querySelectorAll('.tile-radio').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var group = btn.getAttribute('data-group');
+          document.querySelectorAll('.tile-radio[data-group="' + group + '"]').forEach(function (sibling) {
+            var active = sibling === btn;
+            sibling.setAttribute('aria-checked', active ? 'true' : 'false');
+            var label = sibling.querySelector('[data-design-text-token]');
+            var dot = sibling.querySelector('.radio-dot');
+            if (active) {
+              sibling.classList.add('border-secondary');
+              sibling.classList.remove('border-outline-variant');
+              if (label) {
+                label.classList.add('text-on-surface');
+                label.classList.remove('text-on-surface-variant');
+              }
+              if (dot) {
+                dot.classList.add('bg-secondary');
+                dot.classList.remove('bg-outline');
+              }
+            } else {
+              sibling.classList.remove('border-secondary');
+              sibling.classList.add('border-outline-variant');
+              if (label) {
+                label.classList.remove('text-on-surface');
+                label.classList.add('text-on-surface-variant');
+              }
+              if (dot) {
+                dot.classList.remove('bg-secondary');
+                dot.classList.add('bg-outline');
+              }
+            }
+          });
+        });
+      });
+
+      // Toggle switches
+      document.querySelectorAll('.toggle-switch').forEach(function (sw) {
+        sw.addEventListener('click', function () {
+          var isOn = sw.getAttribute('aria-checked') === 'true';
+          var next = !isOn;
+          sw.setAttribute('aria-checked', next ? 'true' : 'false');
+          var knob = sw.querySelector('.toggle-knob');
+          if (next) {
+            sw.classList.remove('bg-surface-container', 'border-outline');
+            sw.classList.add('bg-secondary', 'border-secondary');
+            knob.classList.remove('translate-x-1', 'bg-on-surface');
+            knob.classList.add('translate-x-6', 'bg-on-secondary');
+          } else {
+            sw.classList.add('bg-surface-container', 'border-outline');
+            sw.classList.remove('bg-secondary', 'border-secondary');
+            knob.classList.add('translate-x-1', 'bg-on-surface');
+            knob.classList.remove('translate-x-6', 'bg-on-secondary');
+          }
+        });
+      });
+
+      // Live search filter
+      var searchInput = document.getElementById('settings-search');
+      var tiles = Array.prototype.slice.call(document.querySelectorAll('.setting-tile'));
+      var emptyState = document.getElementById('settings-empty');
+      var countLabel = document.getElementById('settings-count');
+
+      if (searchInput) {
+        searchInput.addEventListener('input', function () {
+          var query = searchInput.value.trim().toLowerCase();
+          var visibleCount = 0;
+          tiles.forEach(function (tile) {
+            var keywords = (tile.getAttribute('data-keywords') || '') + ' ' + tile.textContent.toLowerCase();
+            var match = !query || keywords.indexOf(query) !== -1;
+            tile.hidden = !match;
+            if (match) visibleCount += 1;
+          });
+          emptyState.hidden = visibleCount > 0;
+          countLabel.textContent = 'APPEARANCE · ' + visibleCount + (visibleCount === 1 ? ' CONTROL' : ' CONTROLS');
+        });
+      }
+
+      // Cmd/Ctrl + K
+      document.addEventListener('keydown', function (e) {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          if (searchInput) searchInput.focus();
+        }
+      });
+    })();
+  </script>
+
+
+
+</body></html>

@@ -33,3 +33,10 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Freebuff Desktop project state
+.freebuff/
+
+# System files
+.DS_Store
+Thumbs.db
