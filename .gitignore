@@ -43,3 +43,6 @@ Thumbs.db
 
 # Release asset (uploaded to GitHub Releases, not committed)
 PeraFilxSetup-*.exe
+
+# Update agent binary (rebuilt by Build-Release.ps1)
+updater/PeraFilxUpdater.exe
