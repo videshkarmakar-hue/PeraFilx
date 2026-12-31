@@ -1,5 +1,5 @@
 ﻿#define AppName "PeraFilx"
-#define AppVersion "2.0.0"
+#define AppVersion "2.0.2"
 #define AppExeName "shuffler.exe"
 #define SourceDir "D:\\--\\PeraFilx"
 
@@ -40,13 +40,17 @@ Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "unins000.exe,unins000.dat"
+Source: "version.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExeName}"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: desktopicon
+Name: "{group}\{#AppName}"; Filename: "{app}\PeraFilxUpdater.exe"; Parameters: "--launch"
+Name: "{group}\Check for Updates"; Filename: "{app}\PeraFilxUpdater.exe"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\PeraFilxUpdater.exe"; Parameters: "--launch"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\{#AppExeName}"; Description: "Launch {#AppName}"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
+
+
