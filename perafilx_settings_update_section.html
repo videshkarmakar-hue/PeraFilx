@@ -767,9 +767,9 @@
       <header class="update-header">
         <div class="header-left">
           <h1 class="page-title">App Update</h1>
-          <span class="version-pill">
+          <span class="version-pill" id="versionPill">
             <span class="version-dot" aria-hidden="true"></span>
-            v2.4.0 → v2.5.0
+            v2.0.3
           </span>
         </div>
 
@@ -788,7 +788,7 @@
           <div class="hero-identity">
             <span class="hero-mark" aria-hidden="true"><img src="https://cdn.phototourl.com/member/2026-12-31-8d8c195d-c917-460e-9c37-9994b584c5a9.png" alt="PeraFlix" style="width:100%;height:100%;object-fit:cover;" /></span>
             <div class="hero-meta">
-              <h2 class="hero-name">PeraFlix Desktop 2.5.0</h2>
+              <h2 class="hero-name" id="heroName">PeraFlix Desktop 2.0.3</h2>
               <p class="hero-sub" id="heroSub">Released Dec 31, 2026 · 64.2 MB · Ready to install</p>
             </div>
           </div>
@@ -800,7 +800,7 @@
 
         <div class="progress-block" id="progressBlock">
           <div class="progress-meta">
-            <span id="progressStatus">Downloading PeraFlix 2.5.0...</span>
+            <span id="progressStatus">Downloading PeraFlix 2.0.3...</span>
             <span id="progressPct">0%</span>
           </div>
           <div class="progress-track">
@@ -885,67 +885,256 @@
 
   <script>
     (function () {
-      const floatingNav = document.getElementById('floatingNav');
-      const collapseBtn = document.getElementById('collapseBtn');
+  const CURRENT_VERSION = '2.0.3';
+  const REPO_OWNER = 'videshkarmakar-hue';
+  const REPO_NAME = 'PeraFilx';
+  const LATEST_URL = 'https://api.github.com/repos/' + REPO_OWNER + '/' + REPO_NAME + '/releases/latest';
 
-      collapseBtn.addEventListener('click', function () {
-        const collapsed = floatingNav.classList.toggle('is-collapsed');
-        collapseBtn.setAttribute('aria-expanded', String(!collapsed));
-      });
+  const floatingNav = document.getElementById('floatingNav');
+  const collapseBtn = document.getElementById('collapseBtn');
+  const versionPill = document.getElementById('versionPill');
+  const checkBtn = document.getElementById('checkBtn');
+  const checkBtnText = document.getElementById('checkBtnText');
+  const updateBtn = document.getElementById('updateBtn');
+  const heroName = document.getElementById('heroName');
+  const heroSub = document.getElementById('heroSub');
+  const progressBlock = document.getElementById('progressBlock');
+  const progressFill = document.getElementById('progressFill');
+  const progressPct = document.getElementById('progressPct');
+  const progressStatus = document.getElementById('progressStatus');
 
-      document.querySelectorAll('.nav-item[data-nav]').forEach(function (item) {
-        item.addEventListener('click', function () {
-          document.querySelectorAll('.nav-item[data-nav]').forEach(function (el) {
-            el.classList.remove('is-active');
-          });
-          item.classList.add('is-active');
-        });
-      });
+  let latestRelease = null;
+  let downloading = false;
 
-      document.querySelectorAll('.switch-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          const isOn = btn.classList.toggle('is-on');
-          btn.setAttribute('aria-checked', String(isOn));
-        });
-      });
+  collapseBtn.addEventListener('click', function () {
+    const collapsed = floatingNav.classList.toggle('is-collapsed');
+    collapseBtn.setAttribute('aria-expanded', String(!collapsed));
+  });
 
-      const updateBtn = document.getElementById('updateBtn');
-      const progressBlock = document.getElementById('progressBlock');
-      const progressFill = document.getElementById('progressFill');
-      const progressPct = document.getElementById('progressPct');
-      const progressStatus = document.getElementById('progressStatus');
-      const heroSub = document.getElementById('heroSub');
-      const checkBtn = document.getElementById('checkBtn');
-      const checkBtnText = document.getElementById('checkBtnText');
+  document.querySelectorAll('.nav-item[data-nav]').forEach(function (item) {
+    item.addEventListener('click', function () {
+      document.querySelectorAll('.nav-item[data-nav]').forEach(function (el) { el.classList.remove('is-active'); });
+      item.classList.add('is-active');
+    });
+  });
 
-      let updating = false;
-      updateBtn.addEventListener('click', function () {
-        if (updating) return;
-        updating = true;
-        progressBlock.classList.add('is-visible');
-        updateBtn.textContent = 'Downloading...';
+  document.querySelectorAll('.switch-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const isOn = btn.classList.toggle('is-on');
+      btn.setAttribute('aria-checked', String(isOn));
+    });
+  });
 
-        let pct = 0;
-        const timer = setInterval(function () {
-          pct = Math.min(100, pct + 16);
-          progressFill.style.width = pct + '%';
-          progressPct.textContent = pct + '%';
-          if (pct >= 100) {
-            clearInterval(timer);
-            progressStatus.textContent = 'Update ready · Restart PeraFlix to finish';
-            updateBtn.textContent = 'Restart PeraFlix';
-            heroSub.textContent = 'Downloaded 64.2 MB · Ready to restart';
-          }
-        }, 180);
-      });
+  versionPill.textContent = 'v' + CURRENT_VERSION;
+  heroName.textContent = 'PeraFlix Desktop ' + CURRENT_VERSION;
 
-      checkBtn.addEventListener('click', function () {
-        checkBtnText.textContent = 'Up to date (v2.5.0 available)';
-        setTimeout(function () {
-          checkBtnText.textContent = 'Check for updates';
-        }, 2000);
-      });
-    })();
+  function parseVersion(v) {
+    return String(v || '').replace(/^v/i, '').split(/[^0-9]+/).filter(Boolean).map(Number);
+  }
+  function compareVersions(a, b) {
+    const pa = parseVersion(a), pb = parseVersion(b);
+    const len = Math.max(pa.length, pb.length);
+    for (let i = 0; i < len; i++) {
+      const x = pa[i] || 0, y = pb[i] || 0;
+      if (x > y) return 1;
+      if (x < y) return -1;
+    }
+    return 0;
+  }
+  function formatSize(bytes) {
+    if (!bytes) return '';
+    return (bytes / 1048576).toFixed(1) + ' MB';
+  }
+  function formatDate(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  function setProgress(pct, label) {
+    const p = Math.max(0, Math.min(100, Math.round(pct)));
+    progressBlock.classList.add('is-visible');
+    progressFill.style.width = p + '%';
+    progressPct.textContent = p + '%';
+    if (label) progressStatus.textContent = label;
+  }
+  function hideProgress() {
+    progressBlock.classList.remove('is-visible');
+    progressFill.style.width = '0%';
+    progressPct.textContent = '0%';
+  }
+  function pickExeAsset(assets) {
+    const list = Array.isArray(assets) ? assets : [];
+    return list.find(function (a) { return /\.exe$/i.test(a.name) && /setup|installer/i.test(a.name); }) ||
+           list.find(function (a) { return /\.exe$/i.test(a.name); }) ||
+           null;
+  }
+  function hasHostBridge() {
+    return !!(window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function');
+  }
+  function showNoAsset() {
+    updateBtn.hidden = true;
+    hideProgress();
+    heroSub.textContent = 'A newer release was found, but it has no installer file.';
+    heroSub.textContent += ' Direct download is not available for this release.';
+  }
+
+  async function downloadUpdate(asset, release) {
+    if (downloading) return;
+    downloading = true;
+    updateBtn.disabled = true;
+    updateBtn.textContent = 'Downloading...';
+    heroSub.textContent = 'Downloading PeraFlix ' + String(release.tag_name || '').replace(/^v/i, '') + '...';
+    setProgress(0, 'Downloading ' + asset.name);
+
+    if (hasHostBridge()) {
+      window.chrome.webview.postMessage(JSON.stringify({
+        type: 'perafilx-update',
+        action: 'download',
+        url: asset.browser_download_url,
+        name: asset.name,
+        version: String(release.tag_name || '').replace(/^v/i, '')
+      }));
+    } else {
+      try {
+        const res = await fetch(asset.browser_download_url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const total = Number(res.headers.get('content-length')) || asset.size || 0;
+        const reader = res.body.getReader();
+        const chunks = [];
+        let received = 0;
+        while (true) {
+          const step = await reader.read();
+          if (step.done) break;
+          chunks.push(step.value);
+          received += step.value.length;
+          setProgress(total ? (received / total) * 100 : 0, 'Downloading ' + asset.name);
+        }
+        setProgress(100, 'Downloading ' + asset.name);
+        const blob = new Blob(chunks, { type: 'application/octet-stream' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = asset.name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        finishReady(asset);
+      } catch (err) {
+        const a = document.createElement('a');
+        a.href = asset.browser_download_url;
+        a.download = asset.name;
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        finishReady(asset);
+      }
+    }
+  }
+
+  function finishReady(asset) {
+    downloading = false;
+    updateBtn.disabled = false;
+    updateBtn.textContent = 'Restart PeraFlix';
+    heroSub.textContent = 'Update downloaded. Restart PeraFlix to finish.';
+    progressStatus.textContent = 'Ready to install';
+    setProgress(100, 'Ready to install');
+    window.__peraflixReady = true;
+  }
+
+  if (hasHostBridge()) {
+    window.chrome.webview.addEventListener('message', function (event) {
+      let msg = event.data;
+      if (typeof msg === 'string') {
+        try { msg = JSON.parse(msg); } catch (e) { return; }
+      }
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'perafilx-update-progress') {
+        setProgress(Number(msg.pct) || 0, 'Downloading ' + (msg.name || 'update'));
+      } else if (msg.type === 'perafilx-update-ready') {
+        if (latestRelease) finishReady({ name: '', browser_download_url: '' });
+      } else if (msg.type === 'perafilx-update-error') {
+        downloading = false;
+        hideProgress();
+        updateBtn.disabled = false;
+        updateBtn.textContent = 'Update Now';
+        heroSub.textContent = 'The update could not be downloaded. Check your connection and try again.';
+      } else if (msg.type === 'perafilx-update-no-asset') {
+        showNoAsset();
+      }
+    });
+  }
+
+  async function checkForUpdates() {
+    checkBtn.disabled = true;
+    checkBtnText.textContent = 'Checking...';
+    if (!downloading) {
+      updateBtn.hidden = true;
+      updateBtn.disabled = false;
+      updateBtn.textContent = 'Update Now';
+      hideProgress();
+      heroSub.textContent = 'Checking for updates...';
+    }
+    try {
+      const res = await fetch(LATEST_URL, { headers: { 'Accept': 'application/vnd.github+json' } });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const release = await res.json();
+      latestRelease = release;
+      const latestTag = String(release.tag_name || release.name || '').replace(/^v/i, '');
+      if (!latestTag) throw new Error('No version');
+
+      if (compareVersions(latestTag, CURRENT_VERSION) <= 0) {
+        heroSub.textContent = 'You have the latest version (v' + CURRENT_VERSION + ').';
+        updateBtn.hidden = true;
+        return;
+      }
+
+      const asset = pickExeAsset(release.assets);
+      if (!asset) {
+        showNoAsset();
+        return;
+      }
+
+      heroName.textContent = 'PeraFlix Desktop ' + latestTag;
+      heroSub.textContent = 'Version ' + latestTag + ' is available' +
+        (formatDate(release.published_at) ? ' · ' + formatDate(release.published_at) : '') +
+        (formatSize(asset.size) ? ' · ' + formatSize(asset.size) : '') + '.';
+      updateBtn.hidden = false;
+    } catch (err) {
+      heroSub.textContent = 'Could not check for updates. Check your internet connection.';
+      updateBtn.hidden = true;
+    } finally {
+      checkBtn.disabled = false;
+      checkBtnText.textContent = 'Check for updates';
+    }
+  }
+
+  updateBtn.addEventListener('click', function () {
+    if (window.__peraflixReady) {
+      if (hasHostBridge()) {
+        window.chrome.webview.postMessage(JSON.stringify({ type: 'perafilx-update', action: 'restart' }));
+      }
+      heroSub.textContent = 'Restarting PeraFlix...';
+      return;
+    }
+    if (!latestRelease) return;
+    const asset = pickExeAsset(latestRelease.assets);
+    if (!asset) {
+      showNoAsset();
+      return;
+    }
+    downloadUpdate(asset, latestRelease);
+  });
+
+  checkBtn.addEventListener('click', checkForUpdates);
+
+  checkForUpdates();
+  setInterval(function () {
+    if (!downloading && !window.__peraflixReady) checkForUpdates();
+  }, 30 * 60 * 1000);
+})();
+
   </script>
 </body>
 </html>
