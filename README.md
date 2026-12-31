@@ -13,7 +13,7 @@
 
 ### Movies. Series. Anime. Watch them alone or together.
 
-[![Version](https://img.shields.io/badge/Version-2.0.2-38E07B?style=for-the-badge&labelColor=0B0D0C)](https://github.com/videshkarmakar-hue/PeraFilx/releases)
+[![Version](https://img.shields.io/badge/Version-2.0.3-38E07B?style=for-the-badge&labelColor=0B0D0C)](https://github.com/videshkarmakar-hue/PeraFilx/releases)
 [![Android](https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)](#-download)
 [![Android TV](https://img.shields.io/badge/Android%20TV-Available-38E07B?style=for-the-badge&logo=androidtv&logoColor=white&labelColor=0B0D0C)](#-android-tv)
 [![Windows](https://img.shields.io/badge/Windows-Available-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#%EF%B8%8F-on-windows)
