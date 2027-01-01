@@ -260,6 +260,21 @@ class ThemeUpdatePatch
         var configureAnime = accent.Methods.First(x => x.Name == "ConfigureAnime");
         var tsRef = FindTypeRef("Shuffler.Core.Presentation.ThemeStudio");
         IField greenField = null, classicField = null;
+        // Preferred: import Green/Classic field refs directly from Shuffler.Core.dll in the same folder
+        // (always present; produces correctly-scoped MemberRefs). Fallback: pristine shuffler binary.
+        try
+        {
+            var corePath = System.IO.Path.Combine(dir2, "Shuffler.Core.dll");
+            if (System.IO.File.Exists(corePath))
+            {
+                var coreMod = ModuleDefMD.Load(corePath);
+                var tsDef = coreMod.GetTypes().First(x => x.FullName == "Shuffler.Core.Presentation.ThemeStudio");
+                greenField = mod.Import(tsDef.Fields.First(f => f.Name == "Green"));
+                classicField = mod.Import(tsDef.Fields.First(f => f.Name == "Classic"));
+                L("ApplyLook field refs imported from Shuffler.Core.dll");
+            }
+        }
+        catch (Exception ex) { L("Core field import failed: " + ex.Message); greenField = null; classicField = null; }
         // Import the original field refs from the pristine binary (correct sigs guaranteed).
         string[] cand = new string[] {
             System.IO.Path.Combine(dir2, "..", "backup_original", "shuffler.dll"),
@@ -267,6 +282,7 @@ class ThemeUpdatePatch
         };
         foreach (var p in cand)
         {
+            if (greenField != null && classicField != null) break;
             try
             {
                 if (!System.IO.File.Exists(p)) continue;

@@ -116,23 +116,15 @@ if (Test-Path $patcher) {
         Copy-Item (Join-Path $stage 'shuffler.dll.detailsync') (Join-Path $appDir 'shuffler.dll') -Force
         Write-Host "Detail patch synced"
     }
-    # Developer Credits sidebar item (idempotent; launcher is PeraFilxUpdater.exe --credits).
-    $creditsPatcher = 'D:\--\tools\CreditsPatch.exe'
-    if (Test-Path $creditsPatcher) {
+    # Developer Credit / About PeraFlix sidebar items REMOVED (idempotent inverse of
+    # CreditsPatch/AboutPatch: strips the injected blocks + LaunchCredits/LaunchAbout).
+    $rmCreditsPatcher = 'D:\--\tools\RemoveCreditsAboutPatch.exe'
+    if (Test-Path $rmCreditsPatcher) {
         Copy-Item (Join-Path $appDir 'shuffler.dll') $stage -Force
-        & $creditsPatcher $stage '.creditssync'
-        if ($LASTEXITCODE -ne 0) { throw "CreditsPatch failed ($LASTEXITCODE)" }
-        Copy-Item (Join-Path $stage 'shuffler.dll.creditssync') (Join-Path $appDir 'shuffler.dll') -Force
-        Write-Host "Developer Credits patch synced"
-    }
-    # About PeraFlix sidebar item (idempotent; launcher is PeraFilxUpdater.exe --about).
-    $aboutPatcher = 'D:\--\tools\AboutPatch.exe'
-    if (Test-Path $aboutPatcher) {
-        Copy-Item (Join-Path $appDir 'shuffler.dll') $stage -Force
-        & $aboutPatcher $stage '.aboutsync'
-        if ($LASTEXITCODE -ne 0) { throw "AboutPatch failed ($LASTEXITCODE)" }
-        Copy-Item (Join-Path $stage 'shuffler.dll.aboutsync') (Join-Path $appDir 'shuffler.dll') -Force
-        Write-Host "About PeraFlix patch synced"
+        & $rmCreditsPatcher $stage '.rmcredits'
+        if ($LASTEXITCODE -ne 0) { throw "RemoveCreditsAboutPatch failed ($LASTEXITCODE)" }
+        Copy-Item (Join-Path $stage 'shuffler.dll.rmcredits') (Join-Path $appDir 'shuffler.dll') -Force
+        Write-Host "Developer Credit / About sections removed"
     }
     # Skeleton loading pulse animation (detail/rail/search/downloads skeletons + loader marks).
     $skelPatcher = 'D:\--\tools\SkeletonPatch.exe'

@@ -1,5 +1,5 @@
 ﻿#define AppName "PeraFilx"
-#define AppVersion "2.0.5"
+#define AppVersion "2.0.6"
 #define AppExeName "shuffler.exe"
 #define SourceDir "D:\\--\\PeraFilx"
 
@@ -52,6 +52,7 @@ Filename: "{app}\{#AppExeName}"; Description: "Launch {#AppName}"; Flags: nowait
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
+
 
 
 

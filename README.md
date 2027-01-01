@@ -1,4 +1,4 @@
-🎬 PeraFlix
+﻿ðŸŽ¬ PeraFlix
 
 Your Next-Level Cinematic Streaming Experience.
 
@@ -11,11 +11,11 @@ Your Next-Level Cinematic Streaming Experience.
 </p>
 
 <p align="center">
-  A modern cinematic entertainment platform featuring an elegant interface, smooth navigation, and high-quality streaming support — all designed to elevate your movie-watching experience.
+  A modern cinematic entertainment platform featuring an elegant interface, smooth navigation, and high-quality streaming support â€” all designed to elevate your movie-watching experience.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-2.0.5-D7263D?style=for-the-badge&labelColor=1B1B1B" />
+  <img src="https://img.shields.io/badge/Version-2.0.6-D7263D?style=for-the-badge&labelColor=1B1B1B" />
   <img src="https://img.shields.io/badge/Platform-Entertainment-8B5CF6?style=for-the-badge" />
   <img src="https://img.shields.io/badge/Streaming-4K%20Supported-EC4899?style=for-the-badge" />
   <img src="https://img.shields.io/badge/UI-Clean%20%26%20Modern-06B6D4?style=for-the-badge" />
@@ -174,12 +174,12 @@ Your support, feedback, and suggestions help us make the platform better. We bel
 
 Every improvement brings us one step closer to creating a better cinematic experience.
 
-<p align="center">   <h2>🎬 PeraFlix</h2>   **Discover More. Stream Better. Experience Cinema.**
+<p align="center">   <h2>ðŸŽ¬ PeraFlix</h2>   **Discover More. Stream Better. Experience Cinema.**
 
 One Platform. Endless Cinematic Possibilities.
 
 </p>
 
 <p align="center">
-  Made with ❤️ and dedication.
+  Made with â¤ï¸ and dedication.
 </p>
