@@ -1,5 +1,5 @@
 ﻿#define AppName "PeraFilx"
-#define AppVersion "2.0.3"
+#define AppVersion "2.0.5"
 #define AppExeName "shuffler.exe"
 #define SourceDir "D:\\--\\PeraFilx"
 
@@ -21,9 +21,9 @@ OutputBaseFilename={#AppName}Setup-{#AppVersion}
 Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern
-SetupIconFile=C:\Users\vides\AppData\Local\Temp\opencode\perafilx_work\perafilx_new.ico
-WizardImageFile=C:\Users\vides\AppData\Local\Temp\opencode\perafilx_work\wizard_large_new.bmp
-WizardSmallImageFile=C:\Users\vides\AppData\Local\Temp\opencode\perafilx_work\wizard_small_new.bmp
+SetupIconFile=assets\branding\peraflix.ico
+WizardImageFile=assets\branding\wizard_large.bmp
+WizardSmallImageFile=assets\branding\wizard_small.bmp
 UninstallDisplayIcon={app}\{#AppExeName}
 UninstallDisplayName={#AppName}
 ArchitecturesAllowed=x64compatible
@@ -52,6 +52,9 @@ Filename: "{app}\{#AppExeName}"; Description: "Launch {#AppName}"; Flags: nowait
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
+
+
+
 
 
 
