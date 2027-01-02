@@ -15,7 +15,7 @@ Your Next-Level Cinematic Streaming Experience.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-2.0.11-D7263D?style=for-the-badge&labelColor=1B1B1B" />
+  <img src="https://img.shields.io/badge/Version-2.0.12-D7263D?style=for-the-badge&labelColor=1B1B1B" />
   <img src="https://img.shields.io/badge/Platform-Entertainment-8B5CF6?style=for-the-badge" />
   <img src="https://img.shields.io/badge/Streaming-4K%20Supported-EC4899?style=for-the-badge" />
   <img src="https://img.shields.io/badge/UI-Clean%20%26%20Modern-06B6D4?style=for-the-badge" />

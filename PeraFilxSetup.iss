@@ -1,5 +1,5 @@
 ﻿#define AppName "PeraFilx"
-#define AppVersion "2.0.11"
+#define AppVersion "2.0.12"
 #define AppExeName "shuffler.exe"
 #define SourceDir "D:\\--\\PeraFilx"
 
@@ -80,6 +80,7 @@ begin
   StopInstallFolderUpdater();
   Result := '';
 end;
+
 
 
 
