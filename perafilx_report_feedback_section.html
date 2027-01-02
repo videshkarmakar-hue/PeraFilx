@@ -1,0 +1,1086 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PeraFlix Report &amp; Feedback Section</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Boldonse&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1B1B1B;
+      --secondary: #D7263D;
+      --secondary-hover: rgba(215, 38, 61, 0.88);
+      --secondary-soft: rgba(215, 38, 61, 0.14);
+      --text-primary: #FFFFFF;
+      --text-secondary: rgba(255, 255, 255, 0.68);
+      --text-muted: rgba(255, 255, 255, 0.44);
+      --surface-elevated: rgba(255, 255, 255, 0.04);
+      --surface-hover: rgba(255, 255, 255, 0.08);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 1280px;
+      background-color: var(--primary);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .layout-shell {
+      width: 100%;
+      padding: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      background-color: var(--primary);
+    }
+
+    /* Side Floating Navigation Bar */
+    .floating-nav {
+      width: 244px;
+      flex-shrink: 0;
+      background-color: var(--primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 18px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow:
+        0 20px 44px rgba(0, 0, 0, 0.48),
+        0 2px 8px rgba(0, 0, 0, 0.32);
+      transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), padding 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    .floating-nav.is-collapsed {
+      width: 72px;
+      padding: 18px 10px 14px;
+    }
+
+    .nav-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 2px 8px 8px;
+    }
+
+    .floating-nav.is-collapsed .nav-header {
+      justify-content: center;
+      padding: 2px 0 8px;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: radial-gradient(circle at 55% 60%, rgba(215, 38, 61, 0.24) 0%, #1B1B1B 75%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .brand-name {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .floating-nav.is-collapsed .brand-name {
+      display: none;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      list-style: none;
+    }
+
+    .nav-divider {
+      height: 1px;
+      background-color: var(--border-subtle);
+      margin: 2px 8px;
+    }
+
+    .floating-nav.is-collapsed .nav-divider {
+      margin: 2px 4px;
+    }
+
+    .nav-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 8.5px 12px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 140ms ease;
+    }
+
+    .floating-nav.is-collapsed .nav-item {
+      justify-content: center;
+      padding: 10px 0;
+    }
+
+    .nav-item:hover {
+      color: var(--text-primary);
+      background-color: var(--surface-hover);
+    }
+
+    .nav-item:active {
+      transform: scale(0.985);
+    }
+
+    .nav-item.is-active {
+      background-color: var(--secondary-soft);
+      border-color: rgba(215, 38, 61, 0.42);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .nav-item.is-active::before {
+      content: "";
+      position: absolute;
+      left: -12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 18px;
+      border-radius: 0 3px 3px 0;
+      background-color: var(--secondary);
+    }
+
+    .floating-nav.is-collapsed .nav-item.is-active::before {
+      left: -10px;
+    }
+
+    .nav-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      color: currentColor;
+      transition: color 160ms ease;
+    }
+
+    .nav-item.is-active .nav-icon {
+      color: var(--secondary);
+    }
+
+    .nav-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .floating-nav.is-collapsed .nav-label {
+      display: none;
+    }
+
+    .nav-footer {
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .collapse-icon {
+      transition: transform 200ms ease;
+    }
+
+    .floating-nav.is-collapsed .collapse-icon {
+      transform: rotate(180deg);
+    }
+
+    /* Report & Feedback Workspace */
+    .feedback-workspace {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 28px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-width: 920px;
+    }
+
+    .feedback-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .page-title {
+      font-family: 'Boldonse', 'Inter', sans-serif;
+      font-size: 28px;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      line-height: 1.18;
+      color: var(--text-primary);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background-color: var(--secondary-soft);
+      border: 1px solid rgba(215, 38, 61, 0.42);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--secondary);
+    }
+
+    .header-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-elevated);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+    }
+
+    .header-btn:hover {
+      background-color: var(--surface-hover);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    /* Category Type Selector */
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .cat-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-elevated);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    }
+
+    .cat-card:hover {
+      background-color: var(--surface-hover);
+      color: var(--text-primary);
+    }
+
+    .cat-card.is-active {
+      background-color: var(--secondary-soft);
+      border-color: rgba(215, 38, 61, 0.45);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .cat-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background-color: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background-color 160ms ease, color 160ms ease;
+    }
+
+    .cat-card.is-active .cat-icon {
+      background-color: rgba(215, 38, 61, 0.22);
+      color: var(--secondary);
+    }
+
+    /* Main Form Card */
+    .form-card {
+      padding: 20px 22px;
+      border-radius: 20px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-elevated);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 14px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .char-count {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .text-input,
+    .select-input,
+    .textarea-input {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background-color: rgba(255, 255, 255, 0.03);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      padding: 10px 13px;
+      outline: none;
+      transition: border-color 160ms ease, background-color 160ms ease;
+    }
+
+    .text-input::placeholder,
+    .textarea-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .text-input:focus,
+    .select-input:focus,
+    .textarea-input:focus {
+      border-color: rgba(215, 38, 61, 0.55);
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .select-input {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.55)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 34px;
+      cursor: pointer;
+    }
+
+    .select-input option {
+      background-color: #1B1B1B;
+      color: #FFFFFF;
+    }
+
+    .textarea-input {
+      min-height: 98px;
+      resize: none;
+      line-height: 1.5;
+    }
+
+    /* Options Row: Severity + Diagnostics Toggle */
+    .options-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 4px;
+    }
+
+    .severity-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .severity-pills {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 10px;
+      background-color: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      gap: 3px;
+    }
+
+    .sev-btn {
+      padding: 5px 12px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .sev-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .sev-btn.is-active {
+      background-color: var(--secondary);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .diag-toggle {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .diag-text {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background-color: rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .toggle-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.72);
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+    }
+
+    .toggle-switch.is-on {
+      background-color: var(--secondary);
+      border-color: var(--secondary);
+    }
+
+    .toggle-switch.is-on::after {
+      transform: translateX(18px);
+      background-color: var(--text-primary);
+    }
+
+    /* Form Footer */
+    .form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .attach-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px dashed var(--border-strong);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+    }
+
+    .attach-btn:hover {
+      background-color: var(--surface-hover);
+      color: var(--text-primary);
+      border-color: rgba(215, 38, 61, 0.45);
+    }
+
+    .attach-btn.has-file {
+      border-style: solid;
+      border-color: rgba(215, 38, 61, 0.45);
+      background-color: var(--secondary-soft);
+      color: var(--text-primary);
+    }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-ghost {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 160ms ease, color 160ms ease;
+    }
+
+    .btn-ghost:hover {
+      background-color: var(--surface-hover);
+      color: var(--text-primary);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 22px;
+      border-radius: 999px;
+      border: none;
+      background-color: var(--secondary);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 160ms ease, transform 140ms ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--secondary-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    /* Recent Reports Strip */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .recent-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .recent-card {
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .recent-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .recent-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .recent-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge-outline {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background-color: rgba(255, 255, 255, 0.03);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-accent {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(215, 38, 61, 0.4);
+      background-color: var(--secondary-soft);
+      color: var(--text-primary);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout-shell">
+    <nav class="floating-nav" id="floatingNav" aria-label="PeraFlix Navigation">
+      <!-- Brand -->
+      <div class="nav-header">
+        <span class="brand-mark" aria-hidden="true"><img src="https://cdn.phototourl.com/member/2026-12-31-8d8c195d-c917-460e-9c37-9994b584c5a9.png" alt="PeraFlix" style="width:100%;height:100%;object-fit:cover;" /></span>
+        <span class="brand-name">PeraFlix</span>
+      </div>
+
+      <!-- Primary Group -->
+      <ul class="nav-group">
+        <li>
+          <button class="nav-item" type="button" data-nav="home" title="Home">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+              </svg>
+            </span>
+            <span class="nav-label">Home</span>
+          </button>
+        </li>
+
+        <li>
+          <button class="nav-item" type="button" data-nav="discover" title="Discover">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"></polygon>
+              </svg>
+            </span>
+            <span class="nav-label">Discover</span>
+          </button>
+        </li>
+
+        <li>
+          <button class="nav-item" type="button" data-nav="downloads" title="Downloads">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 8v8"></path>
+                <path d="m8.5 12.5 3.5 3.5 3.5-3.5"></path>
+              </svg>
+            </span>
+            <span class="nav-label">Downloads</span>
+          </button>
+        </li>
+
+        <li>
+          <button class="nav-item" type="button" data-nav="my-list" title="My List">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+              </svg>
+            </span>
+            <span class="nav-label">My List</span>
+          </button>
+        </li>
+      </ul>
+
+      <div class="nav-divider" role="separator"></div>
+
+      <!-- Explore & Social Group -->
+      <ul class="nav-group">
+        <li>
+          <button class="nav-item" type="button" data-nav="search" title="Search">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+            </span>
+            <span class="nav-label">Search</span>
+          </button>
+        </li>
+
+        <li>
+          
+        </li>
+
+        <li>
+          <button class="nav-item" type="button" data-nav="feed" title="Feed">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                <path d="M7 8h4v4H7zM14 8h3M14 12h3M7 16h10"></path>
+              </svg>
+            </span>
+            <span class="nav-label">Feed</span>
+          </button>
+        </li>
+
+        
+
+        
+
+        
+
+        <li>
+          <button class="nav-item" type="button" data-nav="calendar" title="Calendar">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                <path d="M16 2v4M8 2v4M3 10h18"></path>
+              </svg>
+            </span>
+            <span class="nav-label">Calendar</span>
+          </button>
+        </li>
+
+        <li>
+          <button class="nav-item" type="button" data-nav="notifications" title="Notifications">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
+              </svg>
+            </span>
+            <span class="nav-label">Notifications</span>
+          </button>
+        </li>
+
+        <li>
+          <button class="nav-item" type="button" data-nav="history" title="History">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                <path d="M3 3v5h5"></path>
+                <path d="M12 7v5l3 2"></path>
+              </svg>
+            </span>
+            <span class="nav-label">History</span>
+          </button>
+        </li>
+      </ul>
+
+      <!-- Footer -->
+      <div class="nav-footer">
+        <button class="nav-item is-active" type="button" data-nav="settings" title="Settings">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.86 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+            </svg>
+          </span>
+          <span class="nav-label">Settings</span>
+        </button>
+
+        <button class="nav-item" id="collapseBtn" type="button" title="Collapse">
+          <span class="nav-icon collapse-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+              <path d="M9 4v16"></path>
+              <path d="m15 9-3 3 3 3"></path>
+            </svg>
+          </span>
+          <span class="nav-label" id="collapseLabel">Collapse</span>
+        </button>
+      </div>
+    </nav>
+
+    <main class="feedback-workspace">
+      <header class="feedback-header">
+        <div class="header-left">
+          <h1 class="page-title">Report &amp; Feedback</h1>
+          <span class="status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>PeraFlix v2.0.3</span>
+          </span>
+        </div>
+
+        <button class="header-btn" id="resetFormBtn" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          <span>Reset form</span>
+        </button>
+      </header>
+
+      <!-- Category Selector -->
+      <section class="category-grid" role="radiogroup" aria-label="Feedback category">
+        <button class="cat-card is-active" type="button" data-cat="bug">
+          <span class="cat-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m8 2 1.88 1.88"></path>
+              <path d="M14.12 3.88 16 2"></path>
+              <path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"></path>
+              <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"></path>
+              <path d="M12 20v-9"></path>
+            </svg>
+          </span>
+          <span>Bug Report</span>
+        </button>
+
+        <button class="cat-card" type="button" data-cat="stream">
+          <span class="cat-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+              <path d="M12 9v4"></path>
+              <path d="M12 17h.01"></path>
+            </svg>
+          </span>
+          <span>Broken Stream</span>
+        </button>
+
+        <button class="cat-card" type="button" data-cat="feature">
+          <span class="cat-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path>
+              <path d="M9 18h6"></path>
+              <path d="M10 22h4"></path>
+            </svg>
+          </span>
+          <span>Feature Idea</span>
+        </button>
+
+        <button class="cat-card" type="button" data-cat="general">
+          <span class="cat-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </span>
+          <span>General Feedback</span>
+        </button>
+      </section>
+
+      <!-- Main Report Form Card -->
+      <section class="form-card" aria-label="Submit report to PeraFlix">
+        <div class="form-row-2">
+          <div class="field-group">
+            <label class="field-label" for="subjectInput">Subject</label>
+            <input id="subjectInput" class="text-input" type="text" placeholder="e.g. Audio desync on 1080p stream" value="Subtitle timing resets after seeking forward">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="areaSelect">Affected Area</label>
+            <select id="areaSelect" class="select-input">
+              <option value="player" selected="">Playback &amp; Video Player</option>
+              <option value="sources">Streaming Sources</option>
+              <option value="subtitles">Subtitles &amp; Audio</option>
+              <option value="discover">Discover &amp; Search</option>
+              <option value="performance">App Performance</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label class="field-label" for="detailsInput">Details</label>
+            <span class="char-count" id="charCount">103 / 500</span>
+          </div>
+          <textarea id="detailsInput" class="textarea-input" maxlength="500" placeholder="Describe what happened or what you'd like to see in PeraFlix...">When skipping ahead 10s in the PeraFlix player, custom subtitle offset resets back to 0ms until paused.</textarea>
+        </div>
+
+        <div class="options-row">
+          <div class="severity-group">
+            <span class="field-label">Severity</span>
+            <div class="severity-pills" role="group" aria-label="Severity">
+              <button class="sev-btn" type="button" data-sev="low">Low</button>
+              <button class="sev-btn is-active" type="button" data-sev="medium">Medium</button>
+              <button class="sev-btn" type="button" data-sev="high">High</button>
+            </div>
+          </div>
+
+          <div class="diag-toggle">
+            <span class="diag-text">Include PeraFlix diagnostic logs</span>
+            <button class="toggle-switch is-on" id="diagToggle" type="button" role="switch" aria-checked="true" aria-label="Include PeraFlix diagnostic logs"></button>
+          </div>
+        </div>
+
+        <div class="form-footer">
+          <button class="attach-btn" id="attachBtn" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+            </svg>
+            <span id="attachLabel">Attach screenshot</span>
+          </button>
+
+          <div class="footer-actions">
+            <button class="btn-ghost" id="cancelBtn" type="button">Cancel</button>
+            <button class="btn-primary" id="submitBtn" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m22 2-7 20-4-9-9-4Z"></path>
+                <path d="M22 2 11 13"></path>
+              </svg>
+              <span id="submitLabel">Submit Report</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent Submissions -->
+      <section class="section-block" aria-label="Recent submissions">
+        <span class="section-label">Recent Submissions</span>
+        <div class="recent-grid">
+          <div class="recent-card">
+            <div class="recent-info">
+              <span class="recent-title">Playback buffering on 1080p direct sources</span>
+              <span class="recent-meta">#PF-2814 · Dec 29, 2026</span>
+            </div>
+            <span class="badge-accent">In Review</span>
+          </div>
+
+          <div class="recent-card">
+            <div class="recent-info">
+              <span class="recent-title">Keyboard shortcut for 50ms subtitle delay</span>
+              <span class="recent-meta">#PF-2790 · Dec 24, 2026</span>
+            </div>
+            <span class="badge-outline">Planned</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const floatingNav = document.getElementById('floatingNav');
+      const collapseBtn = document.getElementById('collapseBtn');
+      const collapseLabel = document.getElementById('collapseLabel');
+      const navItems = document.querySelectorAll('.nav-item[data-nav]');
+      const catCards = document.querySelectorAll('.cat-card');
+      const sevBtns = document.querySelectorAll('.sev-btn');
+      const diagToggle = document.getElementById('diagToggle');
+      const attachBtn = document.getElementById('attachBtn');
+      const attachLabel = document.getElementById('attachLabel');
+      const detailsInput = document.getElementById('detailsInput');
+      const charCount = document.getElementById('charCount');
+      const subjectInput = document.getElementById('subjectInput');
+      const resetFormBtn = document.getElementById('resetFormBtn');
+      const submitBtn = document.getElementById('submitBtn');
+      const submitLabel = document.getElementById('submitLabel');
+
+      collapseBtn.addEventListener('click', () => {
+        const collapsed = floatingNav.classList.toggle('is-collapsed');
+        collapseLabel.textContent = collapsed ? 'Expand' : 'Collapse';
+        collapseBtn.title = collapsed ? 'Expand' : 'Collapse';
+      });
+
+      navItems.forEach((item) => {
+        item.addEventListener('click', () => {
+          navItems.forEach((el) => el.classList.remove('is-active'));
+          item.classList.add('is-active');
+        });
+      });
+
+      catCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          catCards.forEach((c) => c.classList.remove('is-active'));
+          card.classList.add('is-active');
+        });
+      });
+
+      sevBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sevBtns.forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+        });
+      });
+
+      diagToggle.addEventListener('click', () => {
+        const isOn = diagToggle.classList.toggle('is-on');
+        diagToggle.setAttribute('aria-checked', String(isOn));
+      });
+
+      attachBtn.addEventListener('click', () => {
+        const attached = attachBtn.classList.toggle('has-file');
+        attachLabel.textContent = attached ? 'peraflix-capture.png' : 'Attach screenshot';
+      });
+
+      const updateCount = () => {
+        charCount.textContent = `${detailsInput.value.length} / 500`;
+      };
+      detailsInput.addEventListener('input', updateCount);
+      updateCount();
+
+      resetFormBtn.addEventListener('click', () => {
+        subjectInput.value = '';
+        detailsInput.value = '';
+        updateCount();
+        attachBtn.classList.remove('has-file');
+        attachLabel.textContent = 'Attach screenshot';
+        submitLabel.textContent = 'Submit Report';
+      });
+
+      submitBtn.addEventListener('click', () => {
+        submitLabel.textContent = 'Sent (#PF-2841)';
+      });
+    })();
+  </script>
+</body></html>
