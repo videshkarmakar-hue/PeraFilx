@@ -62,20 +62,44 @@ $updaterOut = Join-Path $root 'updater\PeraFilxUpdater.exe'
     "$updaterSrc"
 if ($LASTEXITCODE -ne 0) { throw "Updater compile failed ($LASTEXITCODE)" }
 
-# 3b) Bake the PeraFlix logo into the updater exe (Start Menu / desktop shortcut icon).
+# 3a) Build the HdHub connect helper (lets the user verify on the HdHub
+# website once; saves the personal addon config used by HdHubClient).
+$hdhubSrc = Join-Path $root 'updater\PeraFilxHdHubSetup.cs'
+$hdhubOut = Join-Path $root 'updater\PeraFilxHdHubSetup.exe'
+& $csc /nologo /target:exe /optimize+ `
+    /out:"$hdhubOut" `
+    /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll `
+    "$hdhubSrc"
+if ($LASTEXITCODE -ne 0) { throw "HdHub helper compile failed ($LASTEXITCODE)" }
+
+# 3b) Build the HdHub dnlib patcher (injects config read + Connect HdHub
+# sidebar row into the shipped DLLs).
+$hdpatchSrc = Join-Path $root 'updater\HdHubPatch.cs'
+$hdpatchOut = 'D:\--\tools\HdHubPatch.exe'
+if (Test-Path 'D:\--\tools\dnlib.dll') {
+    & $csc /nologo /out:"$hdpatchOut" /r:'D:\--\tools\dnlib.dll' "$hdpatchSrc"
+    if ($LASTEXITCODE -ne 0) { throw "HdHubPatch compile failed ($LASTEXITCODE)" }
+} else {
+    Write-Warning "dnlib.dll not found - keeping existing HdHubPatch.exe if present."
+}
+
+# 3c) Bake the PeraFlix logo into the updater + HdHub helper exes.
 $rcedit = 'D:\--\tools\rcedit-x64.exe'
 $appIco = Join-Path $root 'assets\branding\peraflix.ico'
 if ((Test-Path $rcedit) -and (Test-Path $appIco)) {
     & $rcedit $updaterOut --set-icon $appIco --set-version-string "ProductName" "PeraFlix" --set-version-string "FileDescription" "PeraFlix Update" --set-version-string "CompanyName" "PeraFlix"
     if ($LASTEXITCODE -ne 0) { throw "Updater icon failed ($LASTEXITCODE)" }
-    Write-Host "Updater icon applied"
+    & $rcedit $hdhubOut --set-icon $appIco --set-version-string "ProductName" "PeraFlix" --set-version-string "FileDescription" "PeraFlix HdHub Setup" --set-version-string "CompanyName" "PeraFlix"
+    if ($LASTEXITCODE -ne 0) { throw "HdHub helper icon failed ($LASTEXITCODE)" }
+    Write-Host "Updater + HdHub helper icons applied"
 } else {
-    Write-Warning "rcedit/icon not found - updater exe will have the generic icon."
+    Write-Warning "rcedit/icon not found - updater/helper exe will have the generic icon."
 }
 
 # 4) Put the up-to-date app files into the installer source folder.
 if (-not (Test-Path $appDir)) { throw "App folder not found: $appDir" }
 Copy-Item $updaterOut (Join-Path $appDir 'PeraFilxUpdater.exe') -Force
+Copy-Item $hdhubOut (Join-Path $appDir 'PeraFilxHdHubSetup.exe') -Force
 Copy-Item $verFile (Join-Path $appDir 'version.txt') -Force
 
 # 4b) Sync theme + in-app Update section + startup gate into the shipped app DLLs at the new version.
@@ -148,6 +172,21 @@ if (Test-Path $patcher) {
         Copy-Item (Join-Path $stage 'shuffler.dll.skelsync') (Join-Path $appDir 'shuffler.dll') -Force
         Write-Host "Skeleton pulse patch synced"
     }
+    # HdHub streaming fix: HdHubClient reads the personal addon config saved by
+    # PeraFilxHdHubSetup.exe (%LOCALAPPDATA%\PeraFlix\hdhub-config.txt), and a
+    # "Connect HdHub" sidebar row launches the setup helper.
+    $hdPatcher = 'D:\--\tools\HdHubPatch.exe'
+    if (Test-Path $hdPatcher) {
+        Copy-Item (Join-Path $appDir 'shuffler.dll') $stage -Force
+        Copy-Item (Join-Path $appDir 'Shuffler.Core.dll') $stage -Force
+        & $hdPatcher $stage
+        if ($LASTEXITCODE -ne 0) { throw "HdHubPatch failed ($LASTEXITCODE)" }
+        Copy-Item (Join-Path $stage 'Shuffler.Core.dll.hdhubsync') (Join-Path $appDir 'Shuffler.Core.dll') -Force
+        Copy-Item (Join-Path $stage 'shuffler.dll.hdhubsync') (Join-Path $appDir 'shuffler.dll') -Force
+        Write-Host "HdHub streaming patch synced"
+    } else {
+        Write-Warning "HdHubPatch.exe not found - HdHub streaming fix was NOT applied."
+    }
     Remove-Item $stage -Recurse -Force
     Write-Host "Theme/Update patch synced at v$new"
 } else {
@@ -172,7 +211,7 @@ if (-not $NoPush -and (Get-Command git -ErrorAction SilentlyContinue)) {
     git tag "v$new"
     git push origin main
     git push origin "v$new"
-    $notes = "PeraFlix $new for Windows.`n`n- Fixed the auto-update pull end to end: the update now runs from a separate copy outside the install folder, stops the old app and installer launcher first, installs cleanly, verifies the new version actually starts, and only then closes the update window.`n- Installer now stops any older in-app updater still running from the install folder before replacing files, so updates from older PeraFlix builds install instead of rolling back.`n- Setup launches PeraFlix automatically after a silent update, and the updater reuses that freshly started app for its stability check.`n- Closing PeraFlix while an update is downloading cancels the download and closes the App Update window within a second, instead of leaving it on screen.`n- The update window no longer locks any file in the install folder while visible.`n- Added a small diagnostic log at %LOCALAPPDATA%\PeraFlix\update-state\updater.log for update/rollback troubleshooting.`n- Keeps: SHA-256 verification of the downloaded installer, resumable downloads, reuse of an already-downloaded installer, exact installer asset selection, release cache, rate-limit-free release-page fallback, and the Update Available sidebar indicator.`n`nDownload $setupName, or update inside PeraFlix: click Update Available in the sidebar or tap Update Now on the Update screen."
+    $notes = "PeraFlix $new for Windows.`n`n- Fixed movie and series streaming sources. HdHub now requires a quick one-time verification (captcha or Discord login) on its website; the old built-in link only returned empty placeholders, so the Watch tab showed 'No sources found for this title'.`n- New 'Connect HdHub' button in the sidebar opens the HdHub verification page, detects the copied Manifest URL automatically (or lets you paste it), verifies it against HdHub and saves it locally. Streams load right away without restarting PeraFlix.`n- If the captcha link expires after 7 days, click Connect HdHub again (Discord login never expires).`n- Empty-source message now points to Connect HdHub when verification is needed.`n- Keeps: branded splash/theme, auto-update from GitHub releases with rollback and the Update Available sidebar indicator.`n`nDownload $setupName, or update inside PeraFlix: click Update Available in the sidebar or tap Update Now on the Update screen."
     gh release create "v$new" $setupPath --repo $repo --title "PeraFlix $new" --notes $notes
     if ($LASTEXITCODE -ne 0) { throw "GitHub Release failed ($LASTEXITCODE)" }
     Write-Host "Release v$new published."
