@@ -1,5 +1,5 @@
 ﻿#define AppName "PeraFilx"
-#define AppVersion "2.0.8"
+#define AppVersion "2.0.9"
 #define AppExeName "shuffler.exe"
 #define SourceDir "D:\\--\\PeraFilx"
 
@@ -48,10 +48,11 @@ Name: "{group}\Check for Updates"; Filename: "{app}\PeraFilxUpdater.exe"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\PeraFilxUpdater.exe"; Parameters: "--launch"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#AppExeName}"; Description: "Launch {#AppName}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#AppExeName}"; Description: "Launch {#AppName}"; Flags: nowait postinstall
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
+
 
 
 

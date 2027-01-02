@@ -75,6 +75,8 @@ namespace PeraFilxUpdater
         // Set by the update window when it closes mid-download (app closed / user cancelled).
         public static volatile bool AbortUpdate = false;
         public static bool Offline = false;   // --offline (tests): skip network, use cache only
+        public static string AppDirOverride = null;   // --appdir: real install folder when running from the agent copy
+        public static int ShimPid = 0;                 // --parent: install-folder shim process waiting on this agent
 
         [DllImport("kernel32.dll")]
         static extern IntPtr GetConsoleWindow();
@@ -103,11 +105,104 @@ namespace PeraFilxUpdater
                 else if (a == "--api" && i + 1 < args.Length) ApiBase = args[++i].TrimEnd('/');
                 else if (a == "--json" && i + 1 < args.Length) JsonFile = args[++i];
                 else if (a == "--offline") Offline = true;
+                else if (a == "--parent" && i + 1 < args.Length)
+                {
+                    int pp;
+                    if (int.TryParse(args[++i], out pp)) ShimPid = pp;
+                }
+                else if (a == "--appdir" && i + 1 < args.Length)
+                {
+                    string d = args[++i].Trim();
+                    if (d.Length > 0)
+                    {
+                        if (!d.EndsWith("\\")) d += "\\";
+                        AppDirOverride = d;
+                    }
+                }
+            }
+
+            // The update agent must not run from inside the install folder: a silent
+            // install replaces PeraFilxUpdater.exe, and a running copy inside the folder
+            // both locks that file and makes Setup's Restart Manager try to close the
+            // (non-closable while installing) update window, which aborts the install.
+            // Relocate to %LOCALAPPDATA%\PeraFlix\update-state\agent and pass the real
+            // install folder through --appdir.
+            if (!CreditsMode && !AboutMode && !checkMode && !downloadOnly)
+            {
+                try { Log("Main start args=[" + string.Join(" ", args) + "] appdir=" + (AppDirOverride ?? "(default)")); } catch { }
+                try
+                {
+                    AppDomain.CurrentDomain.UnhandledException += delegate(object s, UnhandledExceptionEventArgs ue) { Log("UNHANDLED: " + ue.ExceptionObject); };
+                    AppDomain.CurrentDomain.ProcessExit += delegate { Log("ProcessExit"); };
+                }
+                catch { }
+            }
+            if (!CreditsMode && !AboutMode && !checkMode && !downloadOnly && AppDirOverride == null)
+            {
+                try
+                {
+                    string self = Process.GetCurrentProcess().MainModule.FileName;
+                    string selfDir = Path.GetDirectoryName(self);
+                    if (!string.IsNullOrEmpty(selfDir) && File.Exists(Path.Combine(selfDir, AppExe)))
+                    {
+                        string installDir = selfDir;
+                        string agentDir = Path.Combine(StateDir, "agent");
+                        Directory.CreateDirectory(agentDir);
+                        string agentExe = Path.Combine(agentDir, "PeraFilxUpdater.exe");
+                        bool needCopy = true;
+                        if (File.Exists(agentExe))
+                        {
+                            try { needCopy = !ComputeSha256(agentExe).Equals(ComputeSha256(self), StringComparison.OrdinalIgnoreCase); }
+                            catch { needCopy = true; }
+                        }
+                        if (needCopy)
+                        {
+                            string tmp = agentExe + "." + Process.GetCurrentProcess().Id + ".tmp";
+                            File.Copy(self, tmp, true);
+                            try { File.Delete(agentExe); } catch { }
+                            try { File.Move(tmp, agentExe); }
+                            catch
+                            {
+                                agentExe = Path.Combine(agentDir, "PeraFilxUpdater-" + Process.GetCurrentProcess().Id + ".exe");
+                                File.Copy(self, agentExe, true);
+                            }
+                        }
+                        if (File.Exists(agentExe) && !string.Equals(Path.GetFullPath(agentExe), Path.GetFullPath(self), StringComparison.OrdinalIgnoreCase))
+                        {
+                            string childArgs = "--appdir \"" + installDir.TrimEnd('\\') + "\" --parent " + Process.GetCurrentProcess().Id;
+                            foreach (string a in args) childArgs += " \"" + a.Replace("\"", "") + "\"";
+                            ProcessStartInfo cpsi = new ProcessStartInfo(agentExe, childArgs);
+                            cpsi.UseShellExecute = false;
+                            cpsi.WorkingDirectory = installDir;
+                            Log("relocating: self=" + self + " -> agent=" + agentExe);
+                            using (Process child = Process.Start(cpsi))
+                            {
+                                if (child != null)
+                                {
+                                    Log("relocated child pid=" + child.Id + " waiting");
+                                    child.WaitForExit();
+                                    Log("relocated child exited code=" + child.ExitCode);
+                                    return child.ExitCode;
+                                }
+                            }
+                        }
+                        else
+                        {
+                            Log("relocation skipped: agent=" + agentExe + " self=" + self);
+                        }
+                    }
+                    else
+                    {
+                        Log("relocation not needed: selfDir=" + selfDir + " hasApp=" + (selfDir != null && File.Exists(Path.Combine(selfDir, AppExe))));
+                    }
+                }
+                catch (Exception rex) { Log("relocation failed: " + rex.Message); /* fall back to running in place */ }
             }
 
             AppWasRunning = HasAppProcess();
             if (!checkMode && !downloadOnly)
             {
+                Log("running: pid=" + Process.GetCurrentProcess().Id + " appDir=" + AppDir + " appWasRunning=" + AppWasRunning + " mode=" + (GateMode ? "gate" : LaunchMode ? "launch" : "direct"));
                 IntPtr h = GetConsoleWindow();
                 if (h != IntPtr.Zero) ShowWindow(h, 0);
             }
@@ -304,7 +399,7 @@ namespace PeraFilxUpdater
 
         public static string AppDir
         {
-            get { return AppDomain.CurrentDomain.BaseDirectory; }
+            get { return AppDirOverride ?? AppDomain.CurrentDomain.BaseDirectory; }
         }
 
         public static string ReadInstalledVersion()
@@ -320,6 +415,22 @@ namespace PeraFilxUpdater
             }
             catch { }
             return "0.0.0";
+        }
+
+        // Load an image without keeping the file locked: the updater window must not hold
+        // any file inside the install folder, otherwise Setup cannot replace it.
+        public static Image LoadImageUnlocked(string path)
+        {
+            try
+            {
+                byte[] data = File.ReadAllBytes(path);
+                using (MemoryStream ms = new MemoryStream(data))
+                using (Image tmp = Image.FromStream(ms))
+                {
+                    return new Bitmap(tmp);
+                }
+            }
+            catch { return null; }
         }
 
         public static void StartApp()
@@ -753,6 +864,21 @@ namespace PeraFilxUpdater
                     }
                 }
                 catch { }
+                // Old relocated agent copies (fallback names) from earlier runs.
+                try
+                {
+                    string agentDir = Path.Combine(StateDir, "agent");
+                    if (Directory.Exists(agentDir))
+                    {
+                        foreach (string f in Directory.GetFiles(agentDir))
+                        {
+                            string n = Path.GetFileName(f);
+                            if (n.Equals("PeraFilxUpdater.exe", StringComparison.OrdinalIgnoreCase)) continue;
+                            try { File.Delete(f); } catch { }
+                        }
+                    }
+                }
+                catch { }
             }
             catch { }
         }
@@ -906,6 +1032,29 @@ namespace PeraFilxUpdater
             }
         }
 
+        // Small rolling diagnostic log (%LOCALAPPDATA%\PeraFlix\update-state\updater.log)
+        // so install / rollback failures can be diagnosed after the window is gone.
+        public static void Log(string msg)
+        {
+            try
+            {
+                string f = Path.Combine(StateDir, "updater.log");
+                try
+                {
+                    FileInfo fi = new FileInfo(f);
+                    if (fi.Exists && fi.Length > 128 * 1024)
+                    {
+                        string old = Path.Combine(StateDir, "updater.old.log");
+                        try { if (File.Exists(old)) File.Delete(old); } catch { }
+                        try { File.Move(f, old); } catch { }
+                    }
+                }
+                catch { }
+                File.AppendAllText(f, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") + " [" + Process.GetCurrentProcess().Id + "] " + msg + "\r\n");
+            }
+            catch { }
+        }
+
         public static bool IsBlocked(string tag)
         {
             try
@@ -1039,10 +1188,25 @@ namespace PeraFilxUpdater
             {
                 string exe = Path.Combine(AppDir, AppExe);
                 if (!File.Exists(exe)) return false;
-                // Make sure no stale instance can swallow the launch or hold files.
-                KillAppProcesses();
-                Thread.Sleep(300);
-                proc = Process.Start(exe);
+                // Setup's [Run] entry (nowait) starts the updated app right after a silent
+                // install. Reuse that fresh instance when present - every app process was
+                // killed before installing, so anything named shuffler now is the new build.
+                // Otherwise make sure no stale instance can swallow the launch and start
+                // the app ourselves.
+                Process[] running = Process.GetProcessesByName("shuffler");
+                if (running.Length > 0)
+                {
+                    proc = running[0];
+                    for (int i = 1; i < running.Length; i++) { try { running[i].Kill(); } catch { } }
+                    Log("health: reusing installer-launched app pid=" + proc.Id);
+                }
+                else
+                {
+                    KillAppProcesses();
+                    Thread.Sleep(300);
+                    proc = Process.Start(exe);
+                    Log("health: started app pid=" + (proc != null ? proc.Id.ToString() : "null"));
+                }
                 if (proc == null) return false;
                 DateTime start = DateTime.UtcNow;
                 // Generous window: the freshly started app may run its own startup gate
@@ -1051,12 +1215,32 @@ namespace PeraFilxUpdater
                 {
                     Thread.Sleep(400);
                     try { proc.Refresh(); } catch { return false; }
-                    if (proc.HasExited) return false;
-                    if ((DateTime.UtcNow - start).TotalSeconds >= 4 && proc.MainWindowHandle != IntPtr.Zero) return true;
+                    if (proc.HasExited)
+                    {
+                        // The installer-launched instance died: retry once with a fresh start.
+                        if ((DateTime.UtcNow - start).TotalSeconds < 20)
+                        {
+                            Log("health: app exited early, retrying launch");
+                            KillAppProcesses();
+                            Thread.Sleep(300);
+                            proc = Process.Start(exe);
+                            if (proc == null) return false;
+                            start = DateTime.UtcNow;
+                            continue;
+                        }
+                        Log("health: app exited during health check");
+                        return false;
+                    }
+                    if ((DateTime.UtcNow - start).TotalSeconds >= 4 && proc.MainWindowHandle != IntPtr.Zero)
+                    {
+                        Log("health: window visible after " + ((DateTime.UtcNow - start).TotalSeconds).ToString("0.0") + "s");
+                        return true;
+                    }
                 }
+                Log("health: no main window within 25s");
                 return false;
             }
-            catch { return false; }
+            catch (Exception ex) { Log("health: exception " + ex.Message); return false; }
         }
 
         public static bool HasAppProcess()
@@ -1072,6 +1256,46 @@ namespace PeraFilxUpdater
                 foreach (Process p in Process.GetProcessesByName("shuffler"))
                 {
                     try { p.Kill(); p.WaitForExit(3000); } catch { }
+                }
+            }
+            catch { }
+        }
+
+        // The relocated agent is started by a shim copy of PeraFilxUpdater.exe that lives in
+        // the install folder and waits for the agent. That shim must be gone before Setup
+        // runs: Setup's Restart Manager would otherwise shut down the shim's process tree
+        // (which includes this agent) in the middle of the install.
+        public static void KillShimProcesses()
+        {
+            int self = 0;
+            try { self = Process.GetCurrentProcess().Id; } catch { }
+            try
+            {
+                if (ShimPid > 0 && ShimPid != self)
+                {
+                    try { Process sp = Process.GetProcessById(ShimPid); sp.Kill(); sp.WaitForExit(3000); } catch { }
+                }
+            }
+            catch { }
+            try
+            {
+                string dir = Path.GetFullPath(AppDir).TrimEnd('\\') + "\\";
+                foreach (Process p in Process.GetProcessesByName("PeraFilxUpdater"))
+                {
+                    try
+                    {
+                        if (p.Id == self) continue;
+                        string exe = null;
+                        try { exe = p.MainModule.FileName; } catch { }
+                        if (exe == null) continue;
+                        if (Path.GetFullPath(exe).StartsWith(dir, StringComparison.OrdinalIgnoreCase))
+                        {
+                            Log("shim: killing install-dir updater pid=" + p.Id + " (" + exe + ")");
+                            p.Kill();
+                            p.WaitForExit(3000);
+                        }
+                    }
+                    catch { }
                 }
             }
             catch { }
@@ -1229,7 +1453,7 @@ namespace PeraFilxUpdater
             try
             {
                 string logoPath = Path.Combine(Program.AppDir, "Assets", "peraflix_logo.png");
-                if (File.Exists(logoPath)) picLogo.Image = Image.FromFile(logoPath);
+                if (File.Exists(logoPath)) picLogo.Image = Program.LoadImageUnlocked(logoPath);
             }
             catch { }
             lblLogoFallback = new Label();
@@ -1430,6 +1654,7 @@ namespace PeraFilxUpdater
                 }
                 closable = true;
                 lifeTimer.Stop();
+                Program.Log("form: app process gone -> auto close (installing=" + installing + " busy=" + busy + ")");
                 Close();
             };
 
@@ -1740,6 +1965,7 @@ namespace PeraFilxUpdater
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
+            Program.Log("form: closing reason=" + e.CloseReason + " installing=" + installing + " busy=" + busy + " closable=" + closable + " direct=" + directMode);
             // Never interrupt an install / backup / rollback in progress.
             if (installing) { e.Cancel = true; return; }
             // Gate/launch mode keeps the mandatory update window locked; direct mode
@@ -1752,6 +1978,7 @@ namespace PeraFilxUpdater
 
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
+            Program.Log("form: closed reason=" + e.CloseReason + " installing=" + installing + " gateInstalled=" + Program.GateInstalled + " gateRolledBack=" + Program.GateRolledBack);
             try { lifeTimer.Stop(); } catch { }
             base.OnFormClosed(e);
         }
@@ -1807,16 +2034,19 @@ namespace PeraFilxUpdater
 
             Thread t = new Thread(delegate()
             {
+                Program.Log("update: start tag=" + rel.Tag + " asset=" + rel.AssetName + " url=" + rel.AssetUrl + " size=" + rel.AssetSize + " digest=" + (rel.Digest ?? ""));
                 string installerPath = null;
                 try { installerPath = Program.DownloadAsset(rel, ShowProgress); }
-                catch (OperationCanceledException) { return; }
+                catch (OperationCanceledException) { Program.Log("update: download aborted"); return; }
                 catch (Exception ex)
                 {
+                    Program.Log("update: download failed: " + ex.Message);
                     if (Program.AbortUpdate) return;
                     Fail("Update failed. Check your connection and try again.\r\n" + ex.Message);
                     return;
                 }
-                if (Program.AbortUpdate) return;
+                Program.Log("update: downloaded " + installerPath);
+                if (Program.AbortUpdate) { Program.Log("update: aborted after download"); return; }
 
                 if (Program.NoInstall)
                 {
@@ -1833,9 +2063,13 @@ namespace PeraFilxUpdater
                 }
                 try
                 {
+                    Program.Log("update: killing app processes");
                     Program.KillAppProcesses();
+                    Program.KillShimProcesses();
                     SetStatus("Backing up current version\u2026");
-                    if (!Program.BackupCurrent())
+                    bool backedUp = Program.BackupCurrent();
+                    Program.Log("update: backup=" + backedUp);
+                    if (!backedUp)
                         throw new Exception("Rollback backup failed - update aborted before install.");
                     SafeBeginInvoke(delegate
                     {
@@ -1844,17 +2078,25 @@ namespace PeraFilxUpdater
                         SetStatus("Installing PeraFlix " + Program.StripV(rel.Tag) + "\u2026");
                         btnUpdate.Text = "Installing\u2026";
                     });
+                    string installLog = Path.Combine(Program.StateDir, "install.log");
+                    try { if (File.Exists(installLog)) File.Delete(installLog); } catch { }
+                    // No /CLOSEAPPLICATIONS: Restart Manager would tear down this agent's
+                    // process tree (it descends from the install-folder shim). App and shim
+                    // are already stopped above, so no file is in use during the install.
                     ProcessStartInfo psi = new ProcessStartInfo(installerPath,
-                        "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /SP-");
+                        "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /NOCLOSEAPPLICATIONS /SP- /LOG=\"" + installLog + "\"");
                     psi.UseShellExecute = false;
+                    Program.Log("update: starting installer " + installerPath);
                     using (Process p = Process.Start(psi))
                     {
                         p.WaitForExit();
+                        Program.Log("update: installer exited code=" + p.ExitCode);
                         if (p.ExitCode != 0) throw new Exception("Installer exit code " + p.ExitCode);
                     }
                 }
                 catch (Exception ex)
                 {
+                    Program.Log("update: install failed: " + ex.Message);
                     try { File.Delete(installerPath); } catch { }
                     Rollback(ex.Message);
                     return;
@@ -1862,11 +2104,14 @@ namespace PeraFilxUpdater
 
                 // The new version is on disk: the "Update Available" state is resolved.
                 Program.ClearAvailableState();
+                Program.Log("update: available state cleared; installed version=" + Program.ReadInstalledVersion());
 
                 // Health check: launch the updated app and verify it starts stably.
                 SetStatus("Verifying update\u2026");
                 Process proc;
-                if (!Program.HealthCheckApp(out proc))
+                bool healthy = Program.HealthCheckApp(out proc);
+                Program.Log("update: healthcheck=" + healthy + " proc=" + (proc != null ? proc.Id.ToString() : "null"));
+                if (!healthy)
                 {
                     try { if (proc != null) proc.Kill(); } catch { }
                     try { File.Delete(installerPath); } catch { }
@@ -1877,6 +2122,7 @@ namespace PeraFilxUpdater
                 Program.GateInstalled = true;
                 try { File.Delete(installerPath); } catch { }
                 Program.CleanupOldDownloads(null);
+                Program.Log("update: finish, installed OK");
                 Finish("Update installed. PeraFlix " + Program.StripV(rel.Tag) + " is ready and verified stable.", "Restart Now");
                 // App already launched by the health check - do not start it again.
             });
@@ -1886,6 +2132,7 @@ namespace PeraFilxUpdater
 
         void Rollback(string reason)
         {
+            Program.Log("update: rollback: " + reason);
             bool ok = false;
             try
             {
@@ -2024,7 +2271,7 @@ namespace PeraFilxUpdater
             try
             {
                 string lp = Path.Combine(Program.AppDir, "Assets", "peraflix_logo.png");
-                if (File.Exists(lp)) logoImg = Image.FromFile(lp);
+                if (File.Exists(lp)) logoImg = Program.LoadImageUnlocked(lp);
             }
             catch { logoImg = null; }
 
@@ -2433,7 +2680,7 @@ namespace PeraFilxUpdater
             try
             {
                 string ap = Path.Combine(Program.AppDir, "Assets", "developer_avatar.png");
-                if (File.Exists(ap)) avatar = Image.FromFile(ap);
+                if (File.Exists(ap)) avatar = Program.LoadImageUnlocked(ap);
             }
             catch { avatar = null; }
 
