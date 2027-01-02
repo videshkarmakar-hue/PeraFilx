@@ -126,6 +126,19 @@ if (Test-Path $patcher) {
         Copy-Item (Join-Path $stage 'shuffler.dll.rmcredits') (Join-Path $appDir 'shuffler.dll') -Force
         Write-Host "Developer Credit / About sections removed"
     }
+    # Persistent "Update Available" sidebar indicator: shows only while
+    # %LOCALAPPDATA%\PeraFlix\update-state\available.txt exists (written by the
+    # updater in --gate/--launch/--check/direct modes when a newer release is
+    # known). Clicking it launches PeraFilxUpdater.exe --launch which auto-
+    # downloads, installs, rollback-verifies and relaunches PeraFlix.
+    $toastPatcher = 'D:\--\tools\UpdateToastPatch.exe'
+    if (Test-Path $toastPatcher) {
+        Copy-Item (Join-Path $appDir 'shuffler.dll') $stage -Force
+        & $toastPatcher $stage '.updatetosync'
+        if ($LASTEXITCODE -ne 0) { throw "UpdateToastPatch failed ($LASTEXITCODE)" }
+        Copy-Item (Join-Path $stage 'shuffler.dll.updatetosync') (Join-Path $appDir 'shuffler.dll') -Force
+        Write-Host "Update Available sidebar indicator synced"
+    }
     # Skeleton loading pulse animation (detail/rail/search/downloads skeletons + loader marks).
     $skelPatcher = 'D:\--\tools\SkeletonPatch.exe'
     if (Test-Path $skelPatcher) {

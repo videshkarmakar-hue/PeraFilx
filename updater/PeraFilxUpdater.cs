@@ -142,19 +142,23 @@ namespace PeraFilxUpdater
                 Console.WriteLine("SIZE=" + rel.AssetSize);
                 if (CompareVersions(StripV(rel.Tag), current) <= 0)
                 {
+                    ClearAvailableState();
                     Console.WriteLine("RESULT=UPTODATE");
                     return ExitUpToDate;
                 }
                 if (IsBlocked(rel.Tag))
                 {
+                    ClearAvailableState();
                     Console.WriteLine("RESULT=ROLLED_BACK_BLOCKED");
                     return 12;
                 }
                 if (rel.AssetUrl == null)
                 {
+                    SetAvailableState(rel.Tag);
                     Console.WriteLine("RESULT=UPDATE_AVAILABLE_NO_ASSET");
                     return ExitUpdateNoAsset;
                 }
+                SetAvailableState(rel.Tag);
                 Console.WriteLine("RESULT=UPDATE_AVAILABLE");
                 return ExitUpdateAvailable;
             }
@@ -181,19 +185,25 @@ namespace PeraFilxUpdater
             if (GateMode)
             {
                 // Startup gate: fail open on errors (offline etc.), mandatory when an .exe update exists.
-                if (rel == null) return ExitUpToDate;
-                if (CompareVersions(StripV(rel.Tag), current) <= 0) return ExitUpToDate;
-                if (IsBlocked(rel.Tag)) return ExitUpToDate; // rolled back before - stay on stable version
+                if (rel == null) { ClearAvailableState(); return ExitUpToDate; }
+                if (CompareVersions(StripV(rel.Tag), current) <= 0) { ClearAvailableState(); return ExitUpToDate; }
+                if (IsBlocked(rel.Tag)) { ClearAvailableState(); return ExitUpToDate; } // rolled back before - stay on stable version
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
                 if (rel.AssetUrl == null)
                 {
                     // No GitHub redirect. In-software message only, then continue into the app.
+                    SetAvailableState(rel.Tag);
                     Application.Run(new UpdateForm(current, rel, false, true));
                     return ExitUpToDate;
                 }
+                SetAvailableState(rel.Tag);
                 Application.Run(new UpdateForm(current, rel, AutoUpdates, false));
-                return GateInstalled ? ExitGateUpdated : ExitUpToDate;
+                if (GateInstalled) { ClearAvailableState(); return ExitGateUpdated; }
+                // User dismissed the mandatory window without installing -> keep the
+                // "Update Available" state so the in-app indicator stays visible.
+                SetAvailableState(rel.Tag);
+                return ExitUpToDate;
             }
 
             if (LaunchMode)
@@ -202,6 +212,7 @@ namespace PeraFilxUpdater
                 {
                     Application.EnableVisualStyles();
                     Application.SetCompatibleTextRenderingDefault(false);
+                    SetAvailableState(rel.Tag);
                     if (rel.AssetUrl == null)
                     {
                         Application.Run(new UpdateForm(current, rel, false, true));
@@ -210,10 +221,12 @@ namespace PeraFilxUpdater
                     {
                         Application.Run(new UpdateForm(current, rel, true, false));
                     }
+                    if (GateInstalled) ClearAvailableState();
                     if (!NoInstall && GateInstalled) { /* form already launched app */ }
                     else if (rel.AssetUrl == null) StartApp();
                     return ExitUpToDate;
                 }
+                ClearAvailableState();
                 StartApp();
                 return ExitUpToDate;
             }
@@ -224,20 +237,24 @@ namespace PeraFilxUpdater
 
             if (rel == null)
             {
+                ClearAvailableState();
                 Application.Run(new UpdateForm(current, null, false, false));
                 return ExitError;
             }
             if (CompareVersions(StripV(rel.Tag), current) <= 0)
             {
+                ClearAvailableState();
                 Application.Run(new UpdateForm(current, rel, false, false));
                 return ExitUpToDate;
             }
+            SetAvailableState(rel.Tag);
             if (rel.AssetUrl == null)
             {
                 Application.Run(new UpdateForm(current, rel, false, true));
                 return ExitUpdateNoAsset;
             }
             Application.Run(new UpdateForm(current, rel, false, false));
+            if (GateInstalled) ClearAvailableState();
             return 0;
         }
 
@@ -475,6 +492,26 @@ namespace PeraFilxUpdater
                 if (IsBlocked(tag)) return;
                 File.AppendAllText(Path.Combine(StateDir, "blocklist.txt"), StripV(tag) + "\r\n");
             }
+            catch { }
+        }
+
+        // ---- "Update Available" state, read by shuffler.dll (Sidebar indicator) ----
+        // The file exists IFF a newer release is known and has not been installed yet.
+        // Written/cleared by every mode so the in-app indicator is always accurate.
+        public static string AvailableStateFile
+        {
+            get { return Path.Combine(StateDir, "available.txt"); }
+        }
+
+        public static void SetAvailableState(string tag)
+        {
+            try { File.WriteAllText(AvailableStateFile, StripV(tag)); }
+            catch { }
+        }
+
+        public static void ClearAvailableState()
+        {
+            try { if (File.Exists(AvailableStateFile)) File.Delete(AvailableStateFile); }
             catch { }
         }
 
