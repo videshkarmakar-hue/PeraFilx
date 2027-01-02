@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PeraFlix In-App Update Section</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #1B1B1B;
+      --secondary: #D7263D;
+      --secondary-soft: rgba(215, 38, 61, 0.18);
+      --text-primary: #FFFFFF;
+      --text-secondary: rgba(255, 255, 255, 0.72);
+      --text-muted: rgba(255, 255, 255, 0.48);
+      --border-subtle: rgba(255, 255, 255, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 1280px;
+      height: 720px;
+      background-color: var(--primary);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    .stage {
+      position: relative;
+      width: 1280px;
+      height: 720px;
+      display: grid;
+      place-items: center;
+      background-color: var(--primary);
+      overflow: hidden;
+    }
+
+    /* Ambient corner glows matching reference (strictly #D7263D on #1B1B1B) */
+    .glow-tl {
+      position: absolute;
+      width: 440px;
+      height: 440px;
+      left: 270px;
+      top: 40px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(215, 38, 61, 0.34) 0%, rgba(215, 38, 61, 0.08) 46%, transparent 72%);
+      pointer-events: none;
+    }
+
+    .glow-br {
+      position: absolute;
+      width: 460px;
+      height: 460px;
+      right: 260px;
+      bottom: 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(215, 38, 61, 0.3) 0%, rgba(215, 38, 61, 0.07) 48%, transparent 74%);
+      pointer-events: none;
+    }
+
+    /* Centered Rounded-Squircle Update Dialog */
+    .update-dialog {
+      position: relative;
+      z-index: 1;
+      width: 460px;
+      padding: 46px 48px 44px;
+      border-radius: 52px;
+      background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.055) 0%,
+        rgba(27, 27, 27, 0.92) 48%,
+        rgba(215, 38, 61, 0.08) 100%
+      );
+      border: 1.5px solid rgba(215, 38, 61, 0.52);
+      box-shadow:
+        0 28px 64px rgba(0, 0, 0, 0.56),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .eyebrow {
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .dialog-title {
+      font-size: 35px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+
+    .dialog-subtitle {
+      font-size: 15.5px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--text-secondary);
+      margin-bottom: 34px;
+    }
+
+    /* Pill Progress Bar */
+    .progress-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 34px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 20px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background-color: rgba(255, 255, 255, 0.03);
+      overflow: hidden;
+      padding: 1px;
+    }
+
+    .progress-fill {
+      width: 58.4%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #D7263D 0%, rgba(215, 38, 61, 0.72) 100%);
+      transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .progress-meta {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* High-Contrast Pill CTA */
+    .restart-btn {
+      width: 100%;
+      height: 54px;
+      border-radius: 999px;
+      border: none;
+      background-color: var(--text-primary);
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      cursor: pointer;
+      transition: transform 140ms ease, opacity 160ms ease, background-color 160ms ease, color 160ms ease;
+    }
+
+    .restart-btn:hover {
+      opacity: 0.92;
+    }
+
+    .restart-btn:active {
+      transform: scale(0.985);
+    }
+
+    .restart-btn.is-restarting {
+      background-color: var(--secondary);
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <div class="glow-tl" aria-hidden="true"></div>
+    <div class="glow-br" aria-hidden="true"></div>
+
+    <section class="update-dialog" role="dialog" aria-labelledby="updateTitle" aria-describedby="updateSubtitle">
+      <p class="eyebrow">PeraFlix Desktop v2.0.3</p>
+      <h1 class="dialog-title" id="updateTitle">PeraFlix Update</h1>
+      <p class="dialog-subtitle" id="updateSubtitle">Installing latest stream engine.</p>
+
+      <div class="progress-wrap">
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="58">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="progressLabel">Progress</span>
+          <span id="progressPct">58.40%</span>
+        </div>
+      </div>
+
+      <button class="restart-btn" id="restartBtn" type="button">Restart Now</button>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const restartBtn = document.getElementById('restartBtn');
+      const progressFill = document.getElementById('progressFill');
+      const progressPct = document.getElementById('progressPct');
+      const progressLabel = document.getElementById('progressLabel');
+      const subtitle = document.getElementById('updateSubtitle');
+
+      let restarting = false;
+
+      restartBtn.addEventListener('click', () => {
+        if (restarting) return;
+        restarting = true;
+        restartBtn.classList.add('is-restarting');
+        restartBtn.textContent = 'Restarting PeraFlix...';
+        progressLabel.textContent = 'Installing';
+        subtitle.textContent = 'Finalizing PeraFlix v2.0.3.';
+
+        let pct = 58.4;
+        const timer = setInterval(() => {
+          pct = Math.min(100, pct + 10.4);
+          progressFill.style.width = `${pct.toFixed(2)}%`;
+          progressPct.textContent = `${pct.toFixed(2)}%`;
+          if (pct >= 100) {
+            clearInterval(timer);
+            progressLabel.textContent = 'Complete';
+            restartBtn.textContent = 'Ready';
+            restartBtn.classList.remove('is-restarting');
+            restartBtn.disabled = true;
+          }
+        }, 180);
+      });
+    })();
+  </script>
+</body>
+</html>
