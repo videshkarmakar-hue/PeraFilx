@@ -1,5 +1,5 @@
 ﻿#define AppName "PeraFilx"
-#define AppVersion "2.0.9"
+#define AppVersion "2.0.10"
 #define AppExeName "shuffler.exe"
 #define SourceDir "D:\\--\\PeraFilx"
 
@@ -52,6 +52,35 @@ Filename: "{app}\{#AppExeName}"; Description: "Launch {#AppName}"; Flags: nowait
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
+
+[Code]
+var
+  OldUpdaterStopped: Boolean;
+
+// Older PeraFlixUpdater builds ran from the install folder and kept the app logo
+// open, which made Setup abort on the locked file and roll the update back.
+// Stop any updater started from the install folder before files are replaced.
+// The new updater runs from %LOCALAPPDATA%\PeraFlix\update-state\agent, so it
+// is never matched here and is left alone.
+procedure StopInstallFolderUpdater();
+var
+  AppPath, Params: String;
+  ResultCode: Integer;
+begin
+  if OldUpdaterStopped then
+    Exit;
+  OldUpdaterStopped := True;
+  AppPath := ExpandConstant('{app}');
+  Params := '-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -Command "Get-Process -Name PeraFilxUpdater -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith(''' + AppPath + ''', [System.StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force -ErrorAction SilentlyContinue"';
+  Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'), Params, AppPath, SW_HIDE, ewWaitUntilTerminated, ResultCode);
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  StopInstallFolderUpdater();
+  Result := '';
+end;
+
 
 
 
