@@ -214,8 +214,8 @@
   100% { transform: scale(1); }
 }
 @keyframes pf-swap {
-  from { opacity: 0; transform: translate3d(0, 10px, 0); filter: blur(4px); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes pf-dialog-in {
   0% { opacity: 0; transform: translate3d(0, 28px, 0) scale(0.92); }
@@ -269,7 +269,7 @@
   animation: pf-slide-left 640ms var(--pf-ease-out) backwards;
 }
 .pf-swap {
-  animation: pf-swap 440ms var(--pf-ease) backwards;
+  animation: pf-swap 360ms var(--pf-ease-out) backwards;
   animation-delay: var(--pf-delay, 0ms);
 }
 .pf-pop {
@@ -468,7 +468,7 @@ aside a:hover .material-symbols-outlined {
   animation: pf-pop-in 760ms var(--pf-ease-spring) backwards, pf-float-soft 5.6s 900ms ease-in-out infinite;
 }
 .splash-center .brand-wordmark {
-  animation: pf-swap 860ms 140ms var(--pf-ease-out) backwards;
+  animation: pf-rise 720ms 120ms var(--pf-ease-out) backwards;
 }
 .splash-progress-track {
   animation: pf-rise-soft 700ms 240ms var(--pf-ease) backwards;
@@ -722,7 +722,7 @@ aside a:hover .material-symbols-outlined {
     }
     if (!info) return;
     all(':scope > *', info).forEach(function (el, i) {
-      replay(el, i * 45, 'pf-swap');
+      replay(el, Math.min(i, 4) * 32, 'pf-swap');
     });
   });
 
