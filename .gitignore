@@ -50,3 +50,6 @@ updater/PeraFilxUpdater.exe
 # HdHub connect helper binary (rebuilt by Build-Release.ps1)
 updater/PeraFilxHdHubSetup.exe
 
+# Animation verification workspace
+.reanimate/
+
