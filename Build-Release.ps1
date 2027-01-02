@@ -172,7 +172,7 @@ if (-not $NoPush -and (Get-Command git -ErrorAction SilentlyContinue)) {
     git tag "v$new"
     git push origin main
     git push origin "v$new"
-    $notes = "PeraFlix $new for Windows.`n`nDownload $setupName, or update inside PeraFilx: open the Update screen and tap Update Now."
+    $notes = "PeraFlix $new for Windows.`n`n- Update window now stays tied to PeraFlix: closing the app closes the App Update window too, so it never stays stuck on screen.`n- App Update has an explicit X / Esc to dismiss, and closes itself automatically once an update finishes installing.`n- Refined auto-update pull: SHA-256 verification of the downloaded installer, resumable downloads, reuse of an already-downloaded installer, exact installer asset selection, release cache, and a rate-limit-free release-page fallback.`n- Offline or rate-limited checks no longer hide the Update Available indicator.`n`nDownload $setupName, or update inside PeraFlix: click Update Available in the sidebar or tap Update Now on the Update screen."
     gh release create "v$new" $setupPath --repo $repo --title "PeraFlix $new" --notes $notes
     if ($LASTEXITCODE -ne 0) { throw "GitHub Release failed ($LASTEXITCODE)" }
     Write-Host "Release v$new published."

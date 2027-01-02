@@ -24,7 +24,9 @@ using System.Drawing.Text;
 using System.IO;
 using System.Net;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
@@ -40,6 +42,8 @@ namespace PeraFilxUpdater
         public string AssetName;
         public string AssetUrl;
         public long AssetSize;
+        public string Digest;       // "sha256:<hex>" from the GitHub release asset (may be empty)
+        public bool FromStaleCache; // true when the network failed and only an old cached result was available
     }
 
     public static class Program
@@ -60,9 +64,17 @@ namespace PeraFilxUpdater
         public static bool AboutMode = false;
         public static bool NoInstall = false;
         public static bool GateInstalled = false;
+        public static bool GateRolledBack = false;
         public static bool AutoUpdates = true;
         public static bool EarlyAccess = false;
         public static string JsonFile = null;
+        // True when PeraFlix (shuffler.exe) was running when this updater process started.
+        // The update window is tied to that app's lifetime so closing the software never
+        // leaves the updater window stranded on screen.
+        public static bool AppWasRunning = false;
+        // Set by the update window when it closes mid-download (app closed / user cancelled).
+        public static volatile bool AbortUpdate = false;
+        public static bool Offline = false;   // --offline (tests): skip network, use cache only
 
         [DllImport("kernel32.dll")]
         static extern IntPtr GetConsoleWindow();
@@ -90,8 +102,10 @@ namespace PeraFilxUpdater
                 else if (a == "--current" && i + 1 < args.Length) currentOverride = args[++i];
                 else if (a == "--api" && i + 1 < args.Length) ApiBase = args[++i].TrimEnd('/');
                 else if (a == "--json" && i + 1 < args.Length) JsonFile = args[++i];
+                else if (a == "--offline") Offline = true;
             }
 
+            AppWasRunning = HasAppProcess();
             if (!checkMode && !downloadOnly)
             {
                 IntPtr h = GetConsoleWindow();
@@ -102,6 +116,7 @@ namespace PeraFilxUpdater
             catch { }
             ServicePointManager.DefaultConnectionLimit = 8;
             LoadPrefs();
+            if (!checkMode && !downloadOnly) CleanupOldDownloads(null);
 
             if (CreditsMode)
             {
@@ -123,7 +138,8 @@ namespace PeraFilxUpdater
 
             ReleaseInfo rel = null;
             string error = null;
-            try { rel = FetchLatestRelease(); }
+            bool autoPath = GateMode || LaunchMode;
+            try { rel = FetchLatestRelease(autoPath); }
             catch (Exception ex) { error = ex.Message; }
 
             if (checkMode)
@@ -140,6 +156,7 @@ namespace PeraFilxUpdater
                 Console.WriteLine("ASSET=" + (rel.AssetName ?? ""));
                 Console.WriteLine("URL=" + (rel.AssetUrl ?? ""));
                 Console.WriteLine("SIZE=" + rel.AssetSize);
+                Console.WriteLine("DIGEST=" + (rel.Digest ?? ""));
                 if (CompareVersions(StripV(rel.Tag), current) <= 0)
                 {
                     ClearAvailableState();
@@ -185,7 +202,9 @@ namespace PeraFilxUpdater
             if (GateMode)
             {
                 // Startup gate: fail open on errors (offline etc.), mandatory when an .exe update exists.
-                if (rel == null) { ClearAvailableState(); return ExitUpToDate; }
+                // Offline (rel == null / stale cache): keep any existing "Update Available"
+                // indicator untouched and never block the app on a check we could not perform.
+                if (rel == null || rel.FromStaleCache) return ExitUpToDate;
                 if (CompareVersions(StripV(rel.Tag), current) <= 0) { ClearAvailableState(); return ExitUpToDate; }
                 if (IsBlocked(rel.Tag)) { ClearAvailableState(); return ExitUpToDate; } // rolled back before - stay on stable version
                 Application.EnableVisualStyles();
@@ -199,7 +218,13 @@ namespace PeraFilxUpdater
                 }
                 SetAvailableState(rel.Tag);
                 Application.Run(new UpdateForm(current, rel, AutoUpdates, false));
-                if (GateInstalled) { ClearAvailableState(); return ExitGateUpdated; }
+                if (GateInstalled)
+                {
+                    ClearAvailableState();
+                    // Rolled back: the waiting (restored) stable app continues starting.
+                    if (GateRolledBack) return ExitUpToDate;
+                    return ExitGateUpdated;
+                }
                 // User dismissed the mandatory window without installing -> keep the
                 // "Update Available" state so the in-app indicator stays visible.
                 SetAvailableState(rel.Tag);
@@ -208,7 +233,7 @@ namespace PeraFilxUpdater
 
             if (LaunchMode)
             {
-                if (rel != null && CompareVersions(StripV(rel.Tag), current) > 0 && !IsBlocked(rel.Tag))
+                if (rel != null && !rel.FromStaleCache && CompareVersions(StripV(rel.Tag), current) > 0 && !IsBlocked(rel.Tag))
                 {
                     Application.EnableVisualStyles();
                     Application.SetCompatibleTextRenderingDefault(false);
@@ -226,7 +251,9 @@ namespace PeraFilxUpdater
                     else if (rel.AssetUrl == null) StartApp();
                     return ExitUpToDate;
                 }
-                ClearAvailableState();
+                // Only clear the indicator when we actually confirmed we are up to date
+                // (or the release is blocked); an offline check must not hide it.
+                if (rel != null && !rel.FromStaleCache) ClearAvailableState();
                 StartApp();
                 return ExitUpToDate;
             }
@@ -237,7 +264,6 @@ namespace PeraFilxUpdater
 
             if (rel == null)
             {
-                ClearAvailableState();
                 Application.Run(new UpdateForm(current, null, false, false));
                 return ExitError;
             }
@@ -352,99 +378,503 @@ namespace PeraFilxUpdater
 
         public static ReleaseInfo FetchLatestRelease()
         {
-            string json;
+            return FetchLatestRelease(false);
+        }
+
+        // allowFreshCache: the startup gate / --launch reuse a check that is at most 5 minutes
+        // old so every app start does not burn the unauthenticated GitHub API quota (60 req/h).
+        // Manual checks (Update window / --check) always hit the network.
+        public static ReleaseInfo FetchLatestRelease(bool allowFreshCache)
+        {
             if (JsonFile != null)
             {
-                json = File.ReadAllText(JsonFile, Encoding.UTF8);
+                string localJson = File.ReadAllText(JsonFile, Encoding.UTF8);
+                return ParseReleaseJson(localJson);
+            }
+
+            if (Offline)
+            {
+                ReleaseInfo off = LoadCachedRelease(false, EarlyAccess);
+                if (off != null) { off.FromStaleCache = true; return off; }
+                throw new Exception("Offline (no cached release)");
+            }
+
+            if (allowFreshCache)
+            {
+                ReleaseInfo freshCache = LoadCachedRelease(true, EarlyAccess);
+                if (freshCache != null) return freshCache;
+            }
+
+            string lastError = "Unknown error";
+            try
+            {
+                string url = ApiBase + "/repos/" + Repo + (EarlyAccess ? "/releases" : "/releases/latest");
+                string apiJson = HttpGetString(url, "application/vnd.github+json", 10000);
+                ReleaseInfo rel = ParseReleaseJson(apiJson);
+                if (string.IsNullOrEmpty(rel.Tag)) throw new Exception("Release data has no tag");
+                SaveReleaseCache(apiJson, EarlyAccess);
+                return rel;
+            }
+            catch (Exception ex) { lastError = ex.Message; }
+
+            // API failed (offline, rate limited 403/429, timeout...) -> parse the public
+            // release web pages, which are not subject to the GitHub API rate limit.
+            try
+            {
+                ReleaseInfo rel = FetchReleaseFromWeb();
+                ReleaseInfo old = LoadCachedRelease(false, EarlyAccess);
+                if (old == null || !StripV(old.Tag).Equals(StripV(rel.Tag), StringComparison.OrdinalIgnoreCase))
+                {
+                    SaveReleaseCache(SerializeRelease(rel), EarlyAccess);
+                }
+                else
+                {
+                    // Keep the richer API payload (notes/date/digest), just refresh its age.
+                    try { File.SetLastWriteTimeUtc(CacheFile(EarlyAccess), DateTime.UtcNow); } catch { }
+                }
+                return rel;
+            }
+            catch (Exception ex) { lastError = ex.Message; }
+
+            // Last resort: the last successfully fetched release (any age, e.g. offline).
+            ReleaseInfo stale = LoadCachedRelease(false, EarlyAccess);
+            if (stale != null) { stale.FromStaleCache = true; return stale; }
+
+            throw new Exception(lastError);
+        }
+
+        static string HttpGetString(string url, string accept, int timeoutMs)
+        {
+            HttpWebRequest req = (HttpWebRequest)WebRequest.Create(url);
+            req.UserAgent = "PeraFilxUpdater/2.0";
+            if (!string.IsNullOrEmpty(accept)) req.Accept = accept;
+            if (!string.IsNullOrEmpty(accept) && accept.IndexOf("github+json", StringComparison.OrdinalIgnoreCase) >= 0)
+                req.Headers["X-GitHub-Api-Version"] = "2022-11-28";
+            req.Timeout = timeoutMs;
+            req.ReadWriteTimeout = timeoutMs;
+            req.AllowAutoRedirect = true;
+            using (WebResponse resp = req.GetResponse())
+            using (StreamReader sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+            {
+                return sr.ReadToEnd();
+            }
+        }
+
+        // ---- release cache (fallback when API is rate limited / offline) ----
+        static string CacheFile(bool early)
+        {
+            return Path.Combine(StateDir, early ? "release-cache-all.json" : "release-cache-latest.json");
+        }
+
+        static void SaveReleaseCache(string json, bool early)
+        {
+            try { File.WriteAllText(CacheFile(early), json, Encoding.UTF8); } catch { }
+        }
+
+        static ReleaseInfo LoadCachedRelease(bool onlyFresh, bool early)
+        {
+            try
+            {
+                string f = CacheFile(early);
+                if (!File.Exists(f)) return null;
+                if (onlyFresh && (DateTime.UtcNow - File.GetLastWriteTimeUtc(f)).TotalMinutes > 5) return null;
+                string json = File.ReadAllText(f, Encoding.UTF8);
+                ReleaseInfo rel = ParseReleaseJson(json);
+                if (rel == null || string.IsNullOrEmpty(rel.Tag)) return null;
+                return rel;
+            }
+            catch { return null; }
+        }
+
+        static string SerializeRelease(ReleaseInfo rel)
+        {
+            JavaScriptSerializer ser = new JavaScriptSerializer();
+            Dictionary<string, object> d = new Dictionary<string, object>();
+            d["tag_name"] = rel.Tag;
+            d["name"] = rel.Name;
+            d["body"] = rel.Body;
+            d["published_at"] = rel.PublishedAt;
+            if (!string.IsNullOrEmpty(rel.AssetUrl))
+            {
+                Dictionary<string, object> a = new Dictionary<string, object>();
+                a["name"] = rel.AssetName;
+                a["browser_download_url"] = rel.AssetUrl;
+                a["size"] = rel.AssetSize;
+                if (!string.IsNullOrEmpty(rel.Digest)) a["digest"] = rel.Digest;
+                d["assets"] = new object[] { a };
             }
             else
             {
-                string url = ApiBase + "/repos/" + Repo + (EarlyAccess ? "/releases" : "/releases/latest");
-                HttpWebRequest req = (HttpWebRequest)WebRequest.Create(url);
-                req.UserAgent = "PeraFilxUpdater/1.0";
-                req.Accept = "application/vnd.github+json";
-                req.Timeout = 15000;
-                req.ReadWriteTimeout = 15000;
-                req.AllowAutoRedirect = true;
+                d["assets"] = new object[0];
+            }
+            return ser.Serialize(d);
+        }
 
+        static string TagFromLocation(string location)
+        {
+            if (string.IsNullOrEmpty(location)) return null;
+            int idx = location.IndexOf("/releases/tag/", StringComparison.OrdinalIgnoreCase);
+            if (idx < 0) return null;
+            string tag = location.Substring(idx + "/releases/tag/".Length);
+            int q = tag.IndexOfAny(new char[] { '?', '#', '/' });
+            if (q >= 0) tag = tag.Substring(0, q);
+            tag = Uri.UnescapeDataString(tag).Trim();
+            return tag.Length > 0 ? tag : null;
+        }
+
+        static string TagFromReleaseHtml(string html)
+        {
+            if (string.IsNullOrEmpty(html)) return null;
+            Match m = Regex.Match(html, "/releases/tag/([^\"'\\s<>?#]+)");
+            if (!m.Success) return null;
+            return Uri.UnescapeDataString(m.Groups[1].Value).Trim();
+        }
+
+        static long ProbeContentLength(string url)
+        {
+            try
+            {
+                HttpWebRequest req = (HttpWebRequest)WebRequest.Create(url);
+                req.Method = "HEAD";
+                req.UserAgent = "PeraFilxUpdater/2.0";
+                req.AllowAutoRedirect = true;
+                req.Timeout = 8000;
+                req.ReadWriteTimeout = 8000;
                 using (WebResponse resp = req.GetResponse())
-                using (StreamReader sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
                 {
-                    json = sr.ReadToEnd();
+                    if (resp.ContentLength > 0) return resp.ContentLength;
                 }
             }
+            catch { }
+            return 0;
+        }
 
+        // Rate-limit-free fallback: follow releases/latest -> /releases/tag/<tag>,
+        // then read the asset list from the expanded_assets fragment.
+        static ReleaseInfo FetchReleaseFromWeb()
+        {
+            string tag = null;
+            string latestUrl = "https://github.com/" + Repo + "/releases/latest";
+            HttpWebRequest req = (HttpWebRequest)WebRequest.Create(latestUrl);
+            req.UserAgent = "Mozilla/5.0 PeraFilxUpdater/2.0";
+            req.AllowAutoRedirect = false;
+            req.Timeout = 10000;
+            req.ReadWriteTimeout = 10000;
+            try
+            {
+                using (WebResponse resp = req.GetResponse())
+                {
+                    tag = TagFromLocation(resp.Headers["Location"]);
+                    if (tag == null)
+                    {
+                        using (StreamReader sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                            tag = TagFromReleaseHtml(sr.ReadToEnd());
+                    }
+                }
+            }
+            catch (WebException wex)
+            {
+                if (wex.Response != null)
+                {
+                    try
+                    {
+                        tag = TagFromLocation(wex.Response.Headers["Location"]);
+                        if (tag == null)
+                        {
+                            using (StreamReader sr = new StreamReader(wex.Response.GetResponseStream(), Encoding.UTF8))
+                                tag = TagFromReleaseHtml(sr.ReadToEnd());
+                        }
+                    }
+                    catch { }
+                }
+                if (tag == null) throw new Exception("Release page redirect failed: " + wex.Message);
+            }
+            if (string.IsNullOrEmpty(tag)) throw new Exception("Could not resolve latest release tag");
+
+            ReleaseInfo rel = new ReleaseInfo();
+            rel.Tag = tag;
+            rel.Name = "PeraFlix " + StripV(tag);
+            rel.Body = "";
+            rel.PublishedAt = "";
+
+            string assetsHtml = HttpGetString("https://github.com/" + Repo + "/releases/expanded_assets/" + Uri.EscapeDataString(tag), "text/html", 10000);
+            List<Dictionary<string, object>> list = new List<Dictionary<string, object>>();
+            foreach (Match m in Regex.Matches(assetsHtml, "/" + Regex.Escape(Repo) + "/releases/download/[^\"'<>\\s]+", RegexOptions.IgnoreCase))
+            {
+                string path = WebUtility.HtmlDecode(m.Value);
+                string name = Uri.UnescapeDataString(path.Substring(path.LastIndexOf('/') + 1));
+                Dictionary<string, object> a = new Dictionary<string, object>();
+                a["name"] = name;
+                a["browser_download_url"] = "https://github.com" + path;
+                a["size"] = 0;
+                list.Add(a);
+            }
+            Dictionary<string, object> pick = PickAsset(list, tag);
+            if (pick != null)
+            {
+                rel.AssetName = Convert.ToString(Get(pick, "name") ?? "");
+                rel.AssetUrl = Convert.ToString(Get(pick, "browser_download_url") ?? "");
+                rel.AssetSize = ProbeContentLength(rel.AssetUrl);
+            }
+
+            // Reuse notes/date/digest if the same tag was previously seen through the API.
+            try
+            {
+                ReleaseInfo cached = LoadCachedRelease(false, EarlyAccess);
+                if (cached != null && StripV(cached.Tag).Equals(StripV(tag), StringComparison.OrdinalIgnoreCase))
+                {
+                    if (string.IsNullOrEmpty(rel.Body)) rel.Body = cached.Body;
+                    if (string.IsNullOrEmpty(rel.PublishedAt)) rel.PublishedAt = cached.PublishedAt;
+                    if (rel.AssetName == cached.AssetName)
+                    {
+                        if (string.IsNullOrEmpty(rel.Digest)) rel.Digest = cached.Digest;
+                        if (rel.AssetSize <= 0) rel.AssetSize = cached.AssetSize;
+                    }
+                }
+            }
+            catch { }
+            return rel;
+        }
+
+        static ReleaseInfo ParseReleaseJson(string json)
+        {
             JavaScriptSerializer ser = new JavaScriptSerializer();
+            ser.MaxJsonLength = 16 * 1024 * 1024;
             Dictionary<string, object> d = ser.DeserializeObject(json) as Dictionary<string, object>;
             if (d == null)
             {
                 object[] arr = ser.DeserializeObject(json) as object[];
-                if (arr != null && arr.Length > 0) d = arr[0] as Dictionary<string, object>;
+                if (arr != null)
+                {
+                    foreach (object o in arr)
+                    {
+                        Dictionary<string, object> cand = o as Dictionary<string, object>;
+                        if (cand == null) continue;
+                        string tn = Convert.ToString(Get(cand, "tag_name") ?? "");
+                        if (!string.IsNullOrEmpty(tn)) { d = cand; break; }
+                    }
+                }
             }
             if (d == null) throw new Exception("Bad release data");
 
             ReleaseInfo rel = new ReleaseInfo();
-            rel.Tag = Convert.ToString(Get(d, "tag_name") ?? "");
+            rel.Tag = Convert.ToString(Get(d, "tag_name") ?? "").Trim();
             rel.Name = Convert.ToString(Get(d, "name") ?? "");
             rel.Body = Convert.ToString(Get(d, "body") ?? "");
             rel.PublishedAt = Convert.ToString(Get(d, "published_at") ?? "");
 
+            List<Dictionary<string, object>> list = new List<Dictionary<string, object>>();
             object[] assets = Get(d, "assets") as object[];
             if (assets != null)
             {
-                Dictionary<string, object> best = null;
-                Dictionary<string, object> firstExe = null;
                 foreach (object o in assets)
                 {
                     Dictionary<string, object> a = o as Dictionary<string, object>;
-                    if (a == null) continue;
-                    string name = Convert.ToString(Get(a, "name") ?? "");
-                    string lower = name.ToLowerInvariant();
-                    if (!lower.EndsWith(".exe")) continue;
-                    if (firstExe == null) firstExe = a;
-                    if (best == null && (lower.Contains("setup") || lower.Contains("installer"))) best = a;
+                    if (a != null) list.Add(a);
                 }
-                Dictionary<string, object> pick = best ?? firstExe;
-                if (pick != null)
+            }
+            Dictionary<string, object> pick = PickAsset(list, rel.Tag);
+            if (pick != null)
+            {
+                rel.AssetName = Convert.ToString(Get(pick, "name") ?? "");
+                rel.AssetUrl = Convert.ToString(Get(pick, "browser_download_url") ?? "");
+                object sz = Get(pick, "size");
+                if (sz != null)
                 {
-                    rel.AssetName = Convert.ToString(Get(pick, "name") ?? "");
-                    rel.AssetUrl = Convert.ToString(Get(pick, "browser_download_url") ?? "");
-                    object sz = Get(pick, "size");
-                    if (sz != null)
-                    {
-                        try { rel.AssetSize = Convert.ToInt64(sz); } catch { rel.AssetSize = 0; }
-                    }
+                    try { rel.AssetSize = Convert.ToInt64(sz); } catch { rel.AssetSize = 0; }
                 }
+                rel.Digest = Convert.ToString(Get(pick, "digest") ?? "");
             }
             return rel;
         }
 
+        // Prefer the exact versioned installer (PeraFilxSetup-<tag>.exe), then any
+        // setup/installer .exe, then any other .exe asset.
+        static Dictionary<string, object> PickAsset(List<Dictionary<string, object>> assets, string tag)
+        {
+            Dictionary<string, object> best = null;
+            Dictionary<string, object> firstExe = null;
+            int bestScore = -1;
+            string expected = ("PeraFilxSetup-" + StripV(tag) + ".exe").ToLowerInvariant();
+            foreach (Dictionary<string, object> a in assets)
+            {
+                string name = Convert.ToString(Get(a, "name") ?? "");
+                string lower = name.ToLowerInvariant();
+                if (!lower.EndsWith(".exe")) continue;
+                int score = 10;
+                if (lower.Contains("setup") || lower.Contains("installer")) score = 50;
+                if (lower == expected) score = 100;
+                if (firstExe == null) firstExe = a;
+                if (score > bestScore) { bestScore = score; best = a; }
+            }
+            return best ?? firstExe;
+        }
+
+        // ---- download directory, verification, cleanup ----
+        public static string DownloadDir
+        {
+            get
+            {
+                string d = Path.Combine(StateDir, "downloads");
+                try { Directory.CreateDirectory(d); } catch { }
+                return d;
+            }
+        }
+
+        static string SafeFileName(string name)
+        {
+            string n = Path.GetFileName(name ?? "");
+            foreach (char c in Path.GetInvalidFileNameChars()) n = n.Replace(c, '_');
+            if (string.IsNullOrEmpty(n)) n = "PeraFilxSetup.exe";
+            return n;
+        }
+
+        public static void CleanupOldDownloads(string keepPath)
+        {
+            try
+            {
+                string dir = DownloadDir;
+                if (!Directory.Exists(dir)) return;
+                foreach (string f in Directory.GetFiles(dir))
+                {
+                    try
+                    {
+                        if (keepPath != null && string.Equals(Path.GetFullPath(f), Path.GetFullPath(keepPath), StringComparison.OrdinalIgnoreCase)) continue;
+                        if ((DateTime.UtcNow - File.GetLastWriteTimeUtc(f)).TotalDays > 3) File.Delete(f);
+                    }
+                    catch { }
+                }
+                // Also clear stale installers left in %TEMP% by older updater builds.
+                try
+                {
+                    foreach (string f in Directory.GetFiles(Path.GetTempPath(), "PeraFilxSetup-*.exe"))
+                    {
+                        try { if ((DateTime.UtcNow - File.GetLastWriteTimeUtc(f)).TotalDays > 3) File.Delete(f); } catch { }
+                    }
+                }
+                catch { }
+            }
+            catch { }
+        }
+
+        public static string ComputeSha256(string path)
+        {
+            using (SHA256 sha = SHA256.Create())
+            using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                byte[] h = sha.ComputeHash(fs);
+                StringBuilder sb = new StringBuilder(h.Length * 2);
+                foreach (byte b in h) sb.Append(b.ToString("x2"));
+                return sb.ToString();
+            }
+        }
+
+        static string NormalizeDigest(string digest)
+        {
+            if (string.IsNullOrEmpty(digest)) return "";
+            string d = digest.Trim();
+            if (d.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase)) d = d.Substring(7);
+            return d.Trim().ToLowerInvariant();
+        }
+
+        public static bool VerifyDownloadedFile(string path, ReleaseInfo rel, out string reason)
+        {
+            reason = null;
+            try
+            {
+                if (!File.Exists(path)) { reason = "file missing"; return false; }
+                long len = new FileInfo(path).Length;
+                if (rel.AssetSize > 0 && len != rel.AssetSize)
+                {
+                    reason = "size mismatch (" + len + " != " + rel.AssetSize + ")";
+                    return false;
+                }
+                string expected = NormalizeDigest(rel.Digest);
+                if (expected.Length == 64)
+                {
+                    string actual = ComputeSha256(path);
+                    if (!actual.Equals(expected, StringComparison.OrdinalIgnoreCase))
+                    {
+                        reason = "SHA-256 mismatch";
+                        return false;
+                    }
+                }
+                return true;
+            }
+            catch (Exception ex) { reason = ex.Message; return false; }
+        }
+
         public static string DownloadAsset(ReleaseInfo rel, Action<int> onProgress)
         {
-            string dest = Path.Combine(Path.GetTempPath(), rel.AssetName);
-            HttpWebRequest req = (HttpWebRequest)WebRequest.Create(rel.AssetUrl);
-            req.UserAgent = "PeraFilxUpdater/1.0";
-            req.Timeout = 30000;
-            req.ReadWriteTimeout = 30000;
-            req.AllowAutoRedirect = true;
+            if (string.IsNullOrEmpty(rel.AssetUrl)) throw new Exception("No download URL for this release");
+            string dest = Path.Combine(DownloadDir, SafeFileName(rel.AssetName ?? ("PeraFilxSetup-" + StripV(rel.Tag) + ".exe")));
+            string part = dest + ".part";
 
-            using (WebResponse resp = req.GetResponse())
+            // Already downloaded and verified in an earlier attempt: reuse it.
+            string why;
+            if (File.Exists(dest))
             {
-                long total = resp.ContentLength > 0 ? resp.ContentLength : rel.AssetSize;
+                if (VerifyDownloadedFile(dest, rel, out why)) return dest;
+                try { File.Delete(dest); } catch { }
+            }
+
+            // Resume an interrupted download when a .part file exists.
+            long existing = 0;
+            if (File.Exists(part))
+            {
+                try { existing = new FileInfo(part).Length; } catch { existing = 0; }
+                if (rel.AssetSize > 0 && existing > rel.AssetSize) { try { File.Delete(part); } catch { } existing = 0; }
+            }
+
+            HttpWebRequest req = (HttpWebRequest)WebRequest.Create(rel.AssetUrl);
+            req.UserAgent = "PeraFilxUpdater/2.0";
+            req.Timeout = 30000;
+            req.ReadWriteTimeout = 60000;
+            req.AllowAutoRedirect = true;
+            if (existing > 0) req.AddRange(existing);
+
+            WebResponse resp;
+            try { resp = req.GetResponse(); }
+            catch (WebException)
+            {
+                if (existing <= 0) throw;
+                // Server refused the resume range: start from scratch.
+                existing = 0;
+                req = (HttpWebRequest)WebRequest.Create(rel.AssetUrl);
+                req.UserAgent = "PeraFlixUpdater/2.0";
+                req.Timeout = 30000;
+                req.ReadWriteTimeout = 60000;
+                req.AllowAutoRedirect = true;
+                resp = req.GetResponse();
+            }
+
+            using (resp)
+            {
+                bool append = false;
+                HttpWebResponse hresp = resp as HttpWebResponse;
+                if (existing > 0 && hresp != null && hresp.StatusCode == HttpStatusCode.PartialContent) append = true;
+                else existing = 0;
+
+                long total = 0;
+                if (rel.AssetSize > 0) total = rel.AssetSize;
+                else if (resp.ContentLength > 0) total = existing + resp.ContentLength;
+
                 using (Stream s = resp.GetResponseStream())
-                using (FileStream fs = new FileStream(dest, FileMode.Create, FileAccess.Write))
+                using (FileStream fs = new FileStream(part, append ? FileMode.Append : FileMode.Create, FileAccess.Write, FileShare.None))
                 {
                     byte[] buf = new byte[65536];
                     int n;
-                    long read = 0;
+                    long read = existing;
                     int lastPct = -1;
                     while ((n = s.Read(buf, 0, buf.Length)) > 0)
                     {
+                        if (AbortUpdate) throw new OperationCanceledException("Update cancelled");
                         fs.Write(buf, 0, n);
                         read += n;
                         if (total > 0)
                         {
                             int pct = (int)((read * 100) / total);
+                            if (pct > 100) pct = 100;
                             if (pct != lastPct)
                             {
                                 lastPct = pct;
@@ -454,6 +884,14 @@ namespace PeraFilxUpdater
                     }
                 }
             }
+
+            if (!VerifyDownloadedFile(part, rel, out why))
+            {
+                try { File.Delete(part); } catch { }
+                throw new Exception("Downloaded installer failed verification: " + why);
+            }
+            try { if (File.Exists(dest)) File.Delete(dest); } catch { }
+            File.Move(part, dest);
             return dest;
         }
 
@@ -601,18 +1039,29 @@ namespace PeraFilxUpdater
             {
                 string exe = Path.Combine(AppDir, AppExe);
                 if (!File.Exists(exe)) return false;
+                // Make sure no stale instance can swallow the launch or hold files.
+                KillAppProcesses();
+                Thread.Sleep(300);
                 proc = Process.Start(exe);
                 if (proc == null) return false;
                 DateTime start = DateTime.UtcNow;
-                while ((DateTime.UtcNow - start).TotalSeconds < 12)
+                // Generous window: the freshly started app may run its own startup gate
+                // (nested update check) before its main window appears.
+                while ((DateTime.UtcNow - start).TotalSeconds < 25)
                 {
                     Thread.Sleep(400);
                     try { proc.Refresh(); } catch { return false; }
                     if (proc.HasExited) return false;
-                    if ((DateTime.UtcNow - start).TotalSeconds >= 5 && proc.MainWindowHandle != IntPtr.Zero) return true;
+                    if ((DateTime.UtcNow - start).TotalSeconds >= 4 && proc.MainWindowHandle != IntPtr.Zero) return true;
                 }
                 return false;
             }
+            catch { return false; }
+        }
+
+        public static bool HasAppProcess()
+        {
+            try { return Process.GetProcessesByName("shuffler").Length > 0; }
             catch { return false; }
         }
 
@@ -688,6 +1137,11 @@ namespace PeraFilxUpdater
         bool busy = false;
         bool done = false;
         bool closable = false;
+        volatile bool installing = false;
+        bool closing = false;
+        readonly object stateLock = new object();
+        readonly System.Windows.Forms.Timer lifeTimer;
+        Button btnCloseX;
 
         public UpdateForm(string currentVersion, ReleaseInfo rel, bool autoStart, bool noAssetMode)
         {
@@ -747,6 +1201,25 @@ namespace PeraFilxUpdater
             btnCheck = GhostButton("Check for updates", pad + W - 180, 28, 180, 36, 10);
             btnCheck.Click += OnCheckClick;
 
+            // Direct mode (opened from the app / Check for Updates shortcut): explicit X so
+            // the borderless window can always be dismissed while it is not installing.
+            if (directMode)
+            {
+                btnCloseX = new Button();
+                btnCloseX.Text = "\u2715";
+                btnCloseX.FlatStyle = FlatStyle.Flat;
+                btnCloseX.FlatAppearance.BorderSize = 0;
+                btnCloseX.BackColor = Surface;
+                btnCloseX.ForeColor = TextSecondary;
+                btnCloseX.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
+                btnCloseX.Location = new Point(pad + W - 180 - 40, 30);
+                btnCloseX.Size = new Size(32, 32);
+                btnCloseX.Cursor = Cursors.Hand;
+                btnCloseX.TabStop = false;
+                btnCloseX.Region = RoundedRegion(32, 32, 16);
+                btnCloseX.Click += delegate { Close(); };
+            }
+
             // Hero card
             heroCard = CardPanel(pad, 84, W, 118, 20);
             picLogo = new PictureBox();
@@ -805,7 +1278,7 @@ namespace PeraFilxUpdater
             btnSkip.Location = new Point(W - 24 - 150 - 130 - 10, 24);
             btnSkip.Cursor = Cursors.Hand;
             btnSkip.Region = RoundedRegion(btnSkip.Width, btnSkip.Height, 21);
-            btnSkip.Click += delegate { closable = true; Close(); };
+            btnSkip.Click += delegate { RequestClose(); };
             btnSkip.Visible = directMode && !noAssetMode;
 
             // Progress (inside hero card, hidden until downloading)
@@ -915,7 +1388,8 @@ namespace PeraFilxUpdater
             btnContinue.Click += delegate
             {
                 closable = true;
-                try { if (Process.GetProcessesByName("shuffler").Length == 0) Program.StartApp(); } catch { }
+                if (busy) Program.AbortUpdate = true;
+                try { if (!Program.HasAppProcess()) Program.StartApp(); } catch { }
                 Close();
             };
 
@@ -931,9 +1405,51 @@ namespace PeraFilxUpdater
             Controls.Add(prefEarlyCard);
             Controls.Add(btnContinue);
 
+            if (btnCloseX != null) Controls.Add(btnCloseX);
+
+            KeyPreview = true;
+            KeyDown += delegate(object s, KeyEventArgs e)
+            {
+                if (e.KeyCode == Keys.Escape && directMode) { e.Handled = true; Close(); }
+            };
+
+            // Tie this window to the PeraFlix app process: if the app was running when the
+            // updater opened and it is now gone, the user closed the software -> close this
+            // window too (cancelling an in-flight download, never interrupting an install).
+            lifeTimer = new System.Windows.Forms.Timer();
+            lifeTimer.Interval = 400;
+            lifeTimer.Tick += delegate
+            {
+                if (!Program.AppWasRunning) return;
+                if (Program.HasAppProcess()) return;
+                lock (stateLock)
+                {
+                    if (installing || closing) return;
+                    closing = true;
+                    if (busy) Program.AbortUpdate = true;
+                }
+                closable = true;
+                lifeTimer.Stop();
+                Close();
+            };
+
             Paint += OnPaint;
-            Shown += delegate { if (autoStart) StartUpdate(); };
+            Shown += delegate
+            {
+                lifeTimer.Start();
+                if (autoStart) StartUpdate();
+            };
             RefreshFromRelease();
+        }
+
+        // User-initiated close (in-window Close/Skip buttons). During an install the
+        // window stays; otherwise an in-flight download is cancelled cleanly.
+        void RequestClose()
+        {
+            if (installing) return;
+            closable = true;
+            if (busy) Program.AbortUpdate = true;
+            Close();
         }
 
         Label SectionLabel(string text, int x, int y)
@@ -1169,7 +1685,7 @@ namespace PeraFilxUpdater
 
         void OnCheckClick(object sender, EventArgs e)
         {
-            if (busy) return;
+            if (busy || installing) return;
             btnCheck.Enabled = false;
             string oldText = btnCheck.Text;
             btnCheck.Text = "Checking\u2026";
@@ -1178,23 +1694,29 @@ namespace PeraFilxUpdater
             {
                 ReleaseInfo fresh = null;
                 try { fresh = Program.FetchLatestRelease(); } catch { }
-                BeginInvoke(new Action(delegate
+                SafeBeginInvoke(delegate
                 {
+                    if (IsDisposed) return;
                     btnCheck.Enabled = true;
                     btnCheck.Text = oldText;
                     if (fresh != null)
                     {
                         rel = fresh;
+                        bool newer = Program.CompareVersions(Program.StripV(rel.Tag), currentVersion) > 0;
+                        // Keep the persistent in-app "Update Available" indicator in sync
+                        // with what a manual check just found.
+                        if (newer && !Program.IsBlocked(rel.Tag)) Program.SetAvailableState(rel.Tag);
+                        else Program.ClearAvailableState();
                         // Recompute no-asset presentation for this form instance.
                         RefreshFromRelease();
-                        if (Program.CompareVersions(Program.StripV(rel.Tag), currentVersion) > 0 && rel.AssetUrl != null && autoStart)
+                        if (newer && rel.AssetUrl != null && autoStart)
                             StartUpdate();
                     }
                     else
                     {
                         lblStatus.Text = "Could not check for updates. Check your internet connection and try again.";
                     }
-                }));
+                });
             });
             t.IsBackground = true;
             t.Start();
@@ -1218,8 +1740,20 @@ namespace PeraFilxUpdater
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            if (!closable) { e.Cancel = true; return; }
+            // Never interrupt an install / backup / rollback in progress.
+            if (installing) { e.Cancel = true; return; }
+            // Gate/launch mode keeps the mandatory update window locked; direct mode
+            // (opened by the user from the app) can always be dismissed.
+            if (!closable && !directMode) { e.Cancel = true; return; }
+            if (busy) Program.AbortUpdate = true;
+            try { lifeTimer.Stop(); } catch { }
             base.OnFormClosing(e);
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            try { lifeTimer.Stop(); } catch { }
+            base.OnFormClosed(e);
         }
 
         void OnButtonClick(object sender, EventArgs e)
@@ -1230,16 +1764,28 @@ namespace PeraFilxUpdater
             StartUpdate();
         }
 
+        void SafeBeginInvoke(Action a)
+        {
+            try
+            {
+                if (IsDisposed || Disposing || !IsHandleCreated) return;
+                BeginInvoke(a);
+            }
+            catch { }
+        }
+
         void SetStatus(string text)
         {
-            if (InvokeRequired) { BeginInvoke(new Action<string>(SetStatus), text); return; }
+            if (InvokeRequired) { SafeBeginInvoke(delegate { SetStatus(text); }); return; }
+            if (IsDisposed) return;
             lblStatus.Text = text;
             lblProgressStatus.Text = text;
         }
 
         void ShowProgress(int pct)
         {
-            if (InvokeRequired) { BeginInvoke(new Action<int>(ShowProgress), pct); return; }
+            if (InvokeRequired) { SafeBeginInvoke(delegate { ShowProgress(pct); }); return; }
+            if (IsDisposed) return;
             progressBlock.Visible = true;
             int w = (int)(track.Width * Math.Max(0, Math.Min(100, pct)) / 100.0);
             fill.Width = w;
@@ -1249,7 +1795,9 @@ namespace PeraFilxUpdater
 
         void StartUpdate()
         {
-            if (busy || rel == null) return;
+            if (busy || installing || rel == null) return;
+            if (string.IsNullOrEmpty(rel.AssetUrl)) return;
+            Program.AbortUpdate = false;
             busy = true;
             btnUpdate.Enabled = false;
             btnUpdate.Text = "Downloading\u2026";
@@ -1261,11 +1809,14 @@ namespace PeraFilxUpdater
             {
                 string installerPath = null;
                 try { installerPath = Program.DownloadAsset(rel, ShowProgress); }
+                catch (OperationCanceledException) { return; }
                 catch (Exception ex)
                 {
+                    if (Program.AbortUpdate) return;
                     Fail("Update failed. Check your connection and try again.\r\n" + ex.Message);
                     return;
                 }
+                if (Program.AbortUpdate) return;
 
                 if (Program.NoInstall)
                 {
@@ -1273,20 +1824,28 @@ namespace PeraFilxUpdater
                     return;
                 }
 
+                // From here on the app is being replaced: the window must stay alive until
+                // install + health check (or rollback) finishes, even if the app exits.
+                lock (stateLock)
+                {
+                    if (closing || Program.AbortUpdate) return;
+                    installing = true;
+                }
                 try
                 {
                     Program.KillAppProcesses();
                     SetStatus("Backing up current version\u2026");
                     if (!Program.BackupCurrent())
                         throw new Exception("Rollback backup failed - update aborted before install.");
-                    BeginInvoke(new Action(delegate
+                    SafeBeginInvoke(delegate
                     {
+                        if (IsDisposed) return;
                         ShowProgress(100);
                         SetStatus("Installing PeraFlix " + Program.StripV(rel.Tag) + "\u2026");
                         btnUpdate.Text = "Installing\u2026";
-                    }));
+                    });
                     ProcessStartInfo psi = new ProcessStartInfo(installerPath,
-                        "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS");
+                        "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /SP-");
                     psi.UseShellExecute = false;
                     using (Process p = Process.Start(psi))
                     {
@@ -1301,6 +1860,9 @@ namespace PeraFilxUpdater
                     return;
                 }
 
+                // The new version is on disk: the "Update Available" state is resolved.
+                Program.ClearAvailableState();
+
                 // Health check: launch the updated app and verify it starts stably.
                 SetStatus("Verifying update\u2026");
                 Process proc;
@@ -1314,6 +1876,7 @@ namespace PeraFilxUpdater
 
                 Program.GateInstalled = true;
                 try { File.Delete(installerPath); } catch { }
+                Program.CleanupOldDownloads(null);
                 Finish("Update installed. PeraFlix " + Program.StripV(rel.Tag) + " is ready and verified stable.", "Restart Now");
                 // App already launched by the health check - do not start it again.
             });
@@ -1332,9 +1895,13 @@ namespace PeraFilxUpdater
             }
             catch { ok = false; }
             try { Program.BlockTag(rel.Tag); } catch { }
+            try { Program.ClearAvailableState(); } catch { }
             Program.GateInstalled = true;
-            BeginInvoke(new Action<bool>(delegate(bool restored)
+            Program.GateRolledBack = true;
+            SafeBeginInvoke(delegate
             {
+                if (IsDisposed) return;
+                lock (stateLock) { installing = false; closing = false; }
                 busy = false;
                 done = false;
                 closable = false;
@@ -1343,18 +1910,23 @@ namespace PeraFilxUpdater
                 btnUpdate.Visible = false;
                 btnContinue.Visible = true;
                 btnContinue.Text = "Continue to PeraFlix";
-                lblStatus.Text = restored
+                lblStatus.Text = ok
                     ? "Update rolled back.\r\nPrevious stable version restored. This update will not be tried again.\r\n\r\n" + reason
                     : "Rollback failed.\r\nPlease reinstall PeraFlix manually.\r\n\r\n" + reason;
                 lblProgressStatus.Text = lblStatus.Text;
-            }), ok);
+                // Bring the restored stable app back up (the install flow kills the app
+                // before replacing files, including the gate's parent process).
+                if (!Program.HasAppProcess()) Program.StartApp();
+            });
         }
 
         void Finish(string status, string buttonText)
         {
-            if (InvokeRequired) { BeginInvoke(new Action<string, string>(Finish), status, buttonText); return; }
+            if (InvokeRequired) { SafeBeginInvoke(delegate { Finish(status, buttonText); }); return; }
+            if (IsDisposed) return;
             done = true;
             busy = false;
+            lock (stateLock) { installing = false; closing = false; }
             closable = true;
             SetStatus(status);
             progressBlock.Visible = true;
@@ -1364,10 +1936,12 @@ namespace PeraFilxUpdater
             btnUpdate.Text = buttonText;
             btnUpdate.BackColor = Secondary;
             btnUpdate.ForeColor = Color.White;
-            if ((Program.LaunchMode || Program.GateMode) && !Program.NoInstall)
+            if (!Program.NoInstall)
             {
+                // The update is installed and the new app is already running: close this
+                // window automatically in every mode (no stranded "Restart Now" window).
                 System.Windows.Forms.Timer tm = new System.Windows.Forms.Timer();
-                tm.Interval = 700;
+                tm.Interval = 900;
                 tm.Tick += delegate { tm.Stop(); closable = true; Close(); };
                 tm.Start();
             }
@@ -1375,10 +1949,13 @@ namespace PeraFilxUpdater
 
         void Fail(string message)
         {
-            if (InvokeRequired) { BeginInvoke(new Action<string>(Fail), message); return; }
+            if (InvokeRequired) { SafeBeginInvoke(delegate { Fail(message); }); return; }
+            if (IsDisposed) return;
             busy = false;
+            lock (stateLock) { installing = false; closing = false; }
             closable = false;
             SetStatus(message);
+            progressBlock.Visible = false;
             btnUpdate.Enabled = true;
             btnUpdate.Text = "Retry";
             btnUpdate.BackColor = Color.White;
